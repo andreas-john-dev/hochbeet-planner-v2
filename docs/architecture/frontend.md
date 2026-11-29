@@ -152,6 +152,11 @@ Umsetzung (Stand T-35):
 - **Übergänge:** Seiten blenden kurz ein, das Abdunkeln hinter Dialogen ebenso; mit „Bewegung reduzieren“ entfällt beides. Dialoginhalte selbst bewegen sich nicht, damit Fokus und Scrollposition beim Öffnen stabil bleiben.
 - **Lighthouse:** `pnpm --filter e2e lighthouse` misst den Produktions-Build in `vite preview` (Mock-Auth und -API aus `config.dev.json`) mit dem mobilen Preset: Anmeldung, Beetübersicht, Editor und Katalog müssen bei Performance und Accessibility mindestens 90 erreichen. Der CI-Job `lighthouse` lädt die Berichte als Artefakt hoch. Lighthouse läuft per `npx` in fester Version statt als Abhängigkeit, weil es `@opentelemetry/api` in den Workspace zieht und damit vitest doppelt auflöst.
 - **375 px:** `shell.spec.ts` prüft weiterhin jede Seite auf horizontales Scrollen.
+- **Menü einklappen (T-80):**
+  - Auf dem Desktop klappt „Menü einklappen“ unten in der Seitenleiste das Menü zu einer Icon-Leiste ein (4rem statt 15rem). Logo, Navigation, Farbschema und Abmelden bleiben als Icons.
+  - Die Namen bleiben als zugänglicher Name (`sr-only` bzw. `aria-label`) und erscheinen als Tooltip (`title`); die E-Mail-Adresse entfällt.
+  - Der Zustand liegt pro Gerät im `localStorage` (`useSidebarCollapsed()` aus `lib/sidebar.ts`, Schlüssel `hochbeet-sidebar`); Standard ist ausgeklappt.
+  - Auf dem Telefon bleibt die Leiste unten unverändert. `sidebar.spec.ts` prüft Einklappen, Navigation, Neuladen, das breitere Beet im Editor und axe.
 - **App-Icons (T-79):**
   - Die Icons zeigen das Logo: den weißen Spross (lucide `Sprout`) auf einem abgerundeten Quadrat in der Primärfarbe.
   - Quelle ist `apps/web/public/favicon.svg`. Daraus rendert `pnpm --filter e2e icons` mit Chromium `favicon.ico` (32 px) und `apple-touch-icon.png` (180 px, eckig, weil iOS die Ecken selbst rundet).

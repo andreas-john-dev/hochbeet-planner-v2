@@ -9,6 +9,10 @@ export const layout: typeof de = {
     profile: 'Profile',
     admin: 'Admin',
   },
+  sidebar: {
+    collapse: 'Collapse menu',
+    expand: 'Expand menu',
+  },
   guestMode: 'Guest mode',
   signOut: 'Sign out',
   theme: {
