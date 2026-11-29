@@ -8,6 +8,10 @@ export const layout = {
     profile: 'Profil',
     admin: 'Admin',
   },
+  sidebar: {
+    collapse: 'Menü einklappen',
+    expand: 'Menü ausklappen',
+  },
   guestMode: 'Gastmodus',
   signOut: 'Abmelden',
   theme: {

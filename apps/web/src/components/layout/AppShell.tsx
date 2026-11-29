@@ -1,10 +1,11 @@
 import { Link, Outlet, useMatches, useNavigate, useRouterState } from '@tanstack/react-router';
-import { LogOut } from 'lucide-react';
+import { LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { GuestImportDialog } from '@/components/GuestImportDialog';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/lib/auth/context';
 import { isAdmin } from '@/lib/auth/types';
+import { useSidebarCollapsed } from '@/lib/sidebar';
 import { cn } from '@/lib/utils';
 import { useView } from '@/lib/view';
 import { GuestBanner } from './GuestBanner';
@@ -12,7 +13,10 @@ import { Logo } from './Logo';
 import { visibleNavItems } from './nav-items';
 import { ThemeToggle } from './ThemeToggle';
 
-/** Sidebar on desktop, top bar and bottom navigation on phones; a banner in guest mode. */
+/**
+ * Sidebar on desktop (collapsible to an icon rail, T-80), top bar and bottom navigation on
+ * phones; a banner in guest mode.
+ */
 export function AppShell() {
   const { t } = useTranslation('layout');
   const { user, guest } = useAuth();
@@ -21,38 +25,75 @@ export function AppShell() {
   const wide = useMatches({ select: (matches) => matches.some((m) => m.staticData.wide) });
   const { view } = useView();
   const items = visibleNavItems({ admin: isAdmin(user), guest, view });
+  const { collapsed, toggle } = useSidebarCollapsed();
+  const toggleLabel = t(collapsed ? 'sidebar.expand' : 'sidebar.collapse');
+  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
+    <div
+      className={cn(
+        'min-h-dvh md:grid',
+        collapsed ? 'md:grid-cols-[4rem_minmax(0,1fr)]' : 'md:grid-cols-[15rem_minmax(0,1fr)]',
+      )}
+    >
       <aside
         data-screenshot="sidebar"
-        className="bg-sidebar sticky top-0 hidden h-dvh flex-col border-r p-4 md:flex"
+        data-collapsed={collapsed || undefined}
+        className={cn(
+          'bg-sidebar sticky top-0 hidden h-dvh flex-col border-r md:flex',
+          collapsed ? 'items-center px-2 py-4' : 'p-4',
+        )}
       >
-        <Link to="/beete" className="rounded-md px-2 py-2">
-          <Logo />
+        <Link to="/beete" className={cn('rounded-md py-2', !collapsed && 'px-2')}>
+          <Logo compact={collapsed} />
         </Link>
-        <nav aria-label={t('nav.label')} className="mt-8 flex flex-col gap-1">
+        <nav
+          aria-label={t('nav.label')}
+          className={cn('mt-8 flex flex-col gap-1', collapsed && 'items-center')}
+        >
           {items.map(({ to, label, icon: Icon }) => (
             <Link
               key={to}
               to={to}
+              // Collapsed, the name stays for screen readers and shows as tooltip.
+              title={collapsed ? t(`nav.${label}`) : undefined}
               className={cn(
-                'text-muted-foreground flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors',
+                'text-muted-foreground flex h-10 items-center rounded-md text-sm font-medium transition-colors',
+                collapsed ? 'w-10 justify-center' : 'gap-3 px-3',
                 'hover:bg-accent hover:text-accent-foreground',
                 'data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground',
               )}
             >
               <Icon className="size-[18px]" aria-hidden />
-              {t(`nav.${label}`)}
+              <span className={collapsed ? 'sr-only' : undefined}>{t(`nav.${label}`)}</span>
             </Link>
           ))}
         </nav>
-        <div className="mt-auto flex flex-col gap-1 border-t pt-3">
-          <p className="text-muted-foreground truncate px-3 pb-1 text-xs" title={user?.email}>
-            {guest ? t('guestMode') : user?.email}
-          </p>
-          <ThemeToggle showLabel />
-          {!guest && <SignOutButton />}
+        <div
+          className={cn(
+            'mt-auto flex flex-col gap-1 border-t pt-3',
+            collapsed && 'items-center self-stretch',
+          )}
+        >
+          {!collapsed && (
+            <p className="text-muted-foreground truncate px-3 pb-1 text-xs" title={user?.email}>
+              {guest ? t('guestMode') : user?.email}
+            </p>
+          )}
+          <ThemeToggle showLabel={!collapsed} />
+          {!guest && <SignOutButton variant={collapsed ? 'icon' : 'sidebar'} />}
+          <Button
+            variant="ghost"
+            size={collapsed ? 'icon' : 'default'}
+            className={collapsed ? undefined : 'w-full justify-start'}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? toggleLabel : undefined}
+            title={collapsed ? toggleLabel : undefined}
+            onClick={toggle}
+          >
+            <ToggleIcon aria-hidden />
+            {!collapsed && toggleLabel}
+          </Button>
         </div>
       </aside>
 
@@ -99,20 +140,25 @@ export function AppShell() {
   );
 }
 
-export function SignOutButton({ variant = 'sidebar' }: { variant?: 'sidebar' | 'card' }) {
+/** `icon`: only the icon (collapsed sidebar), named for screen readers and as tooltip. */
+export function SignOutButton({ variant = 'sidebar' }: { variant?: 'sidebar' | 'card' | 'icon' }) {
   const { t } = useTranslation('layout');
   const { signOut } = useAuth();
   const navigate = useNavigate();
+  const icon = variant === 'icon';
   return (
     <Button
-      variant={variant === 'sidebar' ? 'ghost' : 'outline'}
-      className={variant === 'sidebar' ? 'w-full justify-start' : 'w-fit'}
+      variant={variant === 'card' ? 'outline' : 'ghost'}
+      size={icon ? 'icon' : 'default'}
+      className={variant === 'sidebar' ? 'w-full justify-start' : icon ? undefined : 'w-fit'}
+      aria-label={icon ? t('signOut') : undefined}
+      title={icon ? t('signOut') : undefined}
       onClick={() => {
         void signOut().then(() => navigate({ to: '/anmelden' }));
       }}
     >
       <LogOut aria-hidden />
-      {t('signOut')}
+      {!icon && t('signOut')}
     </Button>
   );
 }

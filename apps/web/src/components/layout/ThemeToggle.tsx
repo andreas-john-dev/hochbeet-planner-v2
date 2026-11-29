@@ -22,6 +22,7 @@ export function ThemeToggle({ showLabel = false }: { showLabel?: boolean }) {
         setTheme(next);
       }}
       aria-label={t('theme.switch', { theme: t(`theme.${theme}`), next: t(`theme.${next}`) })}
+      title={showLabel ? undefined : t('theme.current', { theme: t(`theme.${theme}`) })}
     >
       <Icon aria-hidden />
       {showLabel && <span>{t('theme.current', { theme: t(`theme.${theme}`) })}</span>}
