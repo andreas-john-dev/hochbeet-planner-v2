@@ -375,6 +375,44 @@ async def test_suggestions_know_the_callers_preferences(agents: list[FakeAgent])
     assert "session_manager" not in agents[0].kwargs
 
 
+async def test_the_guardrail_sees_only_the_users_question(agents: list[FakeAgent]) -> None:
+    recall = FakeRecall()
+    responder = StrandsResponder(
+        settings(GATEWAY_URL="https://gw.example/mcp", MEMORY_ID="m"),
+        FakeGateway,
+        memory=recall,
+        session_factory=lambda *_: "session",
+    )
+    bed = "01J9ZQ3W8D6V2K5M7N8P9R0S1A"
+    await collect(responder.stream("Was passt gut zu Chilis?", USER, "c" * 40, "de", "EXPERT", bed))
+    [agent] = agents
+    # The user message is the question as written; bed and preferences are system context.
+    assert agent.kwargs["prompt"] == "Was passt gut zu Chilis?"
+    assert f"Beet mit der ID {bed}" in agent.kwargs["system_prompt"]
+    assert "  - Mag keinen Fenchel." in agent.kwargs["system_prompt"]
+    assert recall.users == ["u-1"]
+
+
+def test_guard_content_is_exactly_the_last_user_message() -> None:
+    # What Strands sends to Bedrock for the chat model: only the last user message is guarded.
+    responder = StrandsResponder(
+        settings(GUARDRAIL_ID="g", GUARDRAIL_VERSION="3"), FakeGateway, guardrail=None
+    )
+    messages = [
+        {"role": "user", "content": [{"text": "Was passt zu Tomaten?"}]},
+        {"role": "assistant", "content": [{"text": "Basilikum."}]},
+        {"role": "user", "content": [{"text": "Was passt gut zu Chilis?"}]},
+    ]
+    formatted = responder._model._format_bedrock_messages(messages)  # type: ignore[arg-type]
+    guarded = [
+        block["guardContent"]["text"]["text"]
+        for message in formatted
+        for block in message["content"]
+        if "guardContent" in block
+    ]
+    assert guarded == ["Was passt gut zu Chilis?"]
+
+
 async def test_suggestions_work_when_recalling_fails(agents: list[FakeAgent]) -> None:
     responder = StrandsResponder(
         settings(GATEWAY_URL="https://gw.example/mcp"), FakeGateway, memory=FakeRecall(fail=True)

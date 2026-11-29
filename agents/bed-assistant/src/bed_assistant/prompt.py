@@ -1,6 +1,7 @@
 """System prompt and the request the agent answers, with its limits."""
 
 import re
+from collections.abc import Sequence
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
@@ -73,7 +74,7 @@ Regeln:
   „- “ oder „1. “. Keine Tabellen, Links, Bilder oder Überschriften.
 - Erfinde keine Pflanzungen oder Beete; stütze dich auf die Werkzeuge.
 - Nenne Beete und Sorten beim Namen, nie mit ihrer ID.
-- Vorlieben des Users, die du dir gemerkt hast, stehen vor seiner Frage in <user_context>.
+- Vorlieben des Users, die du dir gemerkt hast, stehen unten unter „Kontext dieser Frage“.
   Berücksichtige sie, ohne sie aufzuzählen. Was du dir merkst, sieht und löscht der User
   im Profil.
 - Bist du dir unsicher, sag es. Warnungen des Planers ersetzt du nicht, du erklärst sie.
@@ -96,9 +97,31 @@ LANGUAGE_RULES: dict[Language, str] = {
 }
 
 
-def system_prompt(language: Language = DEFAULT_LANGUAGE, view: View = DEFAULT_VIEW) -> str:
-    """The system prompt for the view of the app, with the answer language of the request."""
-    return INTRODUCTIONS[view] + RULES.format(language_rule=LANGUAGE_RULES[language])
+def system_prompt(
+    language: Language = DEFAULT_LANGUAGE,
+    view: View = DEFAULT_VIEW,
+    bed_id: str | None = None,
+    preferences: Sequence[str] = (),
+) -> str:
+    """
+    The system prompt for the view of the app, with the answer language of the request and,
+    if there is any, the context of this question: the bed on screen and the remembered
+    preferences that fit it. The context belongs here, not in the user message: the guardrail
+    checks the user message (T-81), and it should see exactly what the user wrote.
+    """
+    prompt = INTRODUCTIONS[view] + RULES.format(language_rule=LANGUAGE_RULES[language])
+    context = []
+    if bed_id is not None:
+        context.append(
+            f"- Der User sieht gerade das Beet mit der ID {bed_id}. Nutze sie für die "
+            "Werkzeuge, nenne sie nie in der Antwort."
+        )
+    if preferences:
+        context.append("- Gemerkte Vorlieben des Users:")
+        context += [f"  - {p}" for p in preferences]
+    if not context:
+        return prompt
+    return prompt + "\nKontext dieser Frage:\n" + "\n".join(context) + "\n"
 
 
 _ULID = re.compile(r"^[0-9A-HJKMNP-TV-Z]{26}$")
@@ -167,13 +190,3 @@ def parse_memory_request(payload: object) -> MemoryRequest:
         raise InvalidRequestError(
             message(language_of(payload), "unknown_memory_request")
         ) from error
-
-
-def user_prompt(request: AssistantRequest) -> str:
-    """The question, preceded by the id of the bed on screen if the client sent one."""
-    if request.bed_id is None:
-        return request.message
-    return (
-        f"Der User sieht gerade das Beet mit der ID {request.bed_id} (nur für die Werkzeuge, "
-        f"nicht in der Antwort nennen).\n\nFrage:\n{request.message}"
-    )

@@ -5,7 +5,7 @@ from bed_assistant.prompt import (
     AssistantRequest,
     InvalidRequestError,
     parse_request,
-    user_prompt,
+    system_prompt,
 )
 
 
@@ -26,13 +26,19 @@ def test_refuses_too_long_questions() -> None:
         parse_request({"message": "x" * 11}, 10)
 
 
-def test_names_the_bed_on_screen_before_the_question() -> None:
+def test_names_the_bed_on_screen_and_the_preferences_in_the_system_prompt() -> None:
     request = parse_request({"message": "Passt das?", "bedId": "01J9ZQ3W8D6V2K5M7N8P9R0S1A"}, 100)
-    assert user_prompt(request) == (
-        "Der User sieht gerade das Beet mit der ID 01J9ZQ3W8D6V2K5M7N8P9R0S1A (nur für die "
-        "Werkzeuge, nicht in der Antwort nennen).\n\nFrage:\nPasst das?"
+    prompt = system_prompt(request.language, request.view, request.bed_id, ["Mag keinen Fenchel."])
+    assert prompt.endswith(
+        "Kontext dieser Frage:\n"
+        "- Der User sieht gerade das Beet mit der ID 01J9ZQ3W8D6V2K5M7N8P9R0S1A. Nutze sie für "
+        "die Werkzeuge, nenne sie nie in der Antwort.\n"
+        "- Gemerkte Vorlieben des Users:\n"
+        "  - Mag keinen Fenchel.\n"
     )
-    assert user_prompt(AssistantRequest(message="Nur Text")) == "Nur Text"
+    # Without bed and preferences there is no context section.
+    assert "Kontext dieser Frage:\n" not in system_prompt()
+    assert AssistantRequest(message="Nur Text").bed_id is None
 
 
 def test_refuses_a_bed_id_that_is_no_ulid() -> None:

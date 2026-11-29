@@ -46,13 +46,26 @@ class MemoryStore(Protocol):
     def forget(self, user_id: str) -> tuple[int, int]: ...
 
 
+#: Preferences recalled per question: few and fairly relevant ones, to keep the prompt small.
+RECALL_TOP_K = 5
+RECALL_MIN_SCORE = 0.3
+
+
 class AgentCoreMemoryStore:
     """Reads and deletes one user's memory through the AgentCore data plane (boto3 client)."""
 
-    def __init__(self, client: Any, memory_id: str, *, top_k: int = 5) -> None:
+    def __init__(
+        self,
+        client: Any,
+        memory_id: str,
+        *,
+        top_k: int = RECALL_TOP_K,
+        min_score: float = RECALL_MIN_SCORE,
+    ) -> None:
         self._client = client
         self._memory_id = memory_id
         self._top_k = top_k
+        self._min_score = min_score
 
     def preferences(self, user_id: str) -> list[dict[str, str]]:
         """The user's preferences, newest first: `{"id", "text", "createdAt"?}`."""
@@ -69,7 +82,10 @@ class AgentCoreMemoryStore:
         return sorted(memories, key=lambda m: m.get("createdAt", ""), reverse=True)
 
     def recall(self, user_id: str, query: str) -> list[str]:
-        """The preferences that fit `query` best (semantic search), as plain text."""
+        """
+        The preferences that fit `query` best (semantic search), as plain text: at most
+        `top_k`, and none below `min_score` (records without a score count).
+        """
         namespace = preference_namespace(user_id)
         result = self._client.retrieve_memory_records(
             memoryId=self._memory_id,
@@ -80,6 +96,7 @@ class AgentCoreMemoryStore:
             text
             for record in result.get("memoryRecordSummaries") or []
             if _belongs_to(record, namespace)
+            and float(record.get("score", self._min_score)) >= self._min_score
             and (text := str((record.get("content") or {}).get("text") or "").strip())
         ]
 

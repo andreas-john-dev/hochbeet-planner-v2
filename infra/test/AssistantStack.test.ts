@@ -230,6 +230,10 @@ describe('AssistantStack', () => {
     for (const topic of topics) {
       // Knowledge questions and homework as topics blocked plain gardening questions in prod.
       expect(`${topic.Name} ${topic.Definition}`).not.toMatch(/wissen|hausaufgabe|schule/i);
+      // Films, series, music and sport blocked "Was passt gut zu Chilis?" in prod (T-81).
+      expect(`${topic.Name} ${topic.Definition} ${topic.Examples.join(' ')}`).not.toMatch(
+        /serie|film|musik|promi|sport|empfiehl/i,
+      );
       expect(topic.Name).toMatch(/^[0-9a-zA-Z-_ !?.]{1,100}$/);
       expect(topic.Definition.length).toBeLessThanOrEqual(200);
       expect(topic.Examples.length).toBeLessThanOrEqual(5);

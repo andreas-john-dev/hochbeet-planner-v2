@@ -7,10 +7,7 @@ from datetime import date
 from typing import Any, Protocol
 
 import boto3
-from bedrock_agentcore.memory.integrations.strands.config import (
-    AgentCoreMemoryConfig,
-    RetrievalConfig,
-)
+from bedrock_agentcore.memory.integrations.strands.config import AgentCoreMemoryConfig
 from bedrock_agentcore.memory.integrations.strands.session_manager import (
     AgentCoreMemorySessionManager,
 )
@@ -23,7 +20,7 @@ from strands.tools.mcp import MCPClient
 
 from .auth import Caller
 from .config import Settings
-from .memory import PREFERENCE_NAMESPACE, MemoryStore, memory_session_id
+from .memory import MemoryStore, memory_session_id
 from .messages import BLOCKED_MESSAGES, DEFAULT_LANGUAGE, Language, localize_blocked, message
 from .prompt import CHAT_TOOLS, DEFAULT_VIEW, View, system_prompt
 from .schema_model import suggestion_list_model
@@ -38,10 +35,6 @@ from .suggest import (
 
 logger = logging.getLogger("bed_assistant")
 
-#: Preferences recalled per question: few and fairly relevant ones, to keep the prompt small.
-RECALL_TOP_K = 5
-RECALL_MIN_SCORE = 0.3
-
 #: Replaces a blocked question in the conversation, so it is neither kept nor sent again.
 REDACTED_QUESTION = "[Vom Schutzfilter entfernte Frage]"
 
@@ -55,11 +48,12 @@ TOOL_LIMIT_MESSAGE = (
 class Responder(Protocol):
     def stream(
         self,
-        prompt: str,
+        question: str,
         caller: Caller,
         session_id: str | None,
         language: Language = DEFAULT_LANGUAGE,
         view: View = DEFAULT_VIEW,
+        bed_id: str | None = None,
     ) -> AsyncIterator[str]: ...
 
     async def suggest(
@@ -189,19 +183,15 @@ def gateway_client(
 def memory_session(settings: Settings, user_id: str, session_id: str) -> Any:
     """
     Strands session manager on AgentCore Memory: restores the conversation `session_id` of
-    `user_id` (actor) and stores each new message; before each question it adds the user's
-    preferences that fit the question. Old tool results are not restored, to keep the context
-    small; the user's id only ever comes from the verified token.
+    `user_id` (actor) and stores each new message. Old tool results are not restored, to keep
+    the context small; the user's id only ever comes from the verified token. It recalls no
+    preferences: it would add them to the user message, which the guardrail checks (T-81);
+    the responder puts them into the system prompt instead.
     """
     config = AgentCoreMemoryConfig(
         memory_id=settings.memory_id,
         session_id=session_id,
         actor_id=user_id,
-        retrieval_config={
-            PREFERENCE_NAMESPACE: RetrievalConfig(
-                top_k=RECALL_TOP_K, relevance_score=RECALL_MIN_SCORE
-            )
-        },
         filter_restored_tool_context=True,
         async_mode=True,
     )
@@ -258,10 +248,13 @@ class StrandsResponder:
         model: BedrockModel | None = None,
         language: Language = DEFAULT_LANGUAGE,
         view: View = DEFAULT_VIEW,
+        bed_id: str | None = None,
+        preferences: Sequence[str] = (),
     ) -> Agent:
         """
         The agent for one request. Without `client` it gets the gateway tools of the chat in
-        `view` (the simple view has no batches); `evaluate_bed` always checks in `view`.
+        `view` (the simple view has no batches); `evaluate_bed` always checks in `view`. The
+        bed on screen and the fitting preferences go into its system prompt.
         """
         if client is None and self._settings.gateway_url:
             client = self._client_factory(
@@ -271,7 +264,7 @@ class StrandsResponder:
         session = memory_session_id(session_id) if self._settings.memory_id else None
         return Agent(
             model=model or self._model,
-            system_prompt=system_prompt(language, view),
+            system_prompt=system_prompt(language, view, bed_id, preferences),
             tools=tools,
             hooks=[ToolCallLimit(self._settings.max_tool_calls), ViewArgument(view)],
             # One gateway call at a time: parallel calls closed the MCP session (T-48 evaluation).
@@ -289,24 +282,30 @@ class StrandsResponder:
 
     async def stream(
         self,
-        prompt: str,
+        question: str,
         caller: Caller,
         session_id: str | None,
         language: Language = DEFAULT_LANGUAGE,
         view: View = DEFAULT_VIEW,
+        bed_id: str | None = None,
     ) -> AsyncIterator[str]:
         """
-        The answer in chunks, for the app's `view`. The guardrail's messages are German (one
-        text per guardrail); a chunk that is one of them is replaced with the message in
-        `language`. Bedrock sends the message as one chunk of its own.
+        The answer in chunks, for the app's `view`. The user message is exactly `question`, so
+        the guardrail checks only what the user wrote; the bed on screen (`bed_id`) and the
+        caller's fitting preferences go into the system prompt (T-81). The guardrail's messages
+        are German (one text per guardrail); a chunk that is one of them is replaced with the
+        message in `language`. Bedrock sends the message as one chunk of its own.
         """
+        preferences = await self.recall(caller, question)
         # Restoring the conversation reads AgentCore Memory synchronously: off the event loop.
-        agent = await asyncio.to_thread(self.agent, caller, None, session_id, None, language, view)
+        agent = await asyncio.to_thread(
+            self.agent, caller, None, session_id, None, language, view, bed_id, preferences
+        )
         try:
             used_tool = False
             emitted = False
             blocked = False
-            async for event in agent.stream_async(prompt):
+            async for event in agent.stream_async(question):
                 result = event.get("result")
                 if getattr(result, "stop_reason", None) == "guardrail_intervened":
                     blocked = True

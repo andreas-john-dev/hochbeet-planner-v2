@@ -124,6 +124,34 @@ def test_recalls_only_the_users_own_preferences(plane: FakeDataPlane) -> None:
     assert call["searchCriteria"] == {"searchQuery": "Was passt?", "topK": 10}
 
 
+def test_recalls_only_fairly_relevant_preferences() -> None:
+    def record(record_id: str, text: str, score: float | None) -> dict[str, Any]:
+        found: dict[str, Any] = {
+            "memoryRecordId": record_id,
+            "namespaces": ["/users/carol/preferences"],
+            "content": {"text": text},
+        }
+        if score is not None:
+            found["score"] = score
+        return found
+
+    class Plane:
+        def retrieve_memory_records(self, **_: Any) -> dict[str, Any]:
+            return {
+                "memoryRecordSummaries": [
+                    record("c-1", "Mag keinen Fenchel.", 0.8),
+                    record("c-2", "Fährt gern Rad.", 0.1),
+                    record("c-3", "Gärtnert in Hamburg.", None),
+                ]
+            }
+
+    # Like the session manager did before T-81: a relevance score of at least 0.3.
+    assert AgentCoreMemoryStore(Plane(), "mem-1").recall("carol", "Was passt?") == [
+        "Mag keinen Fenchel.",
+        "Gärtnert in Hamburg.",
+    ]
+
+
 def test_forgets_all_preferences_and_events_of_the_user_only(plane: FakeDataPlane) -> None:
     store = AgentCoreMemoryStore(plane, "mem-1")
     assert store.forget("alice") == (3, 4)
@@ -163,7 +191,8 @@ def test_the_session_manager_uses_the_users_actor_and_namespace(
     responder_module.memory_session(settings, "alice", "chat-a")
     [(config, region)] = built
     assert (config.memory_id, config.actor_id, config.session_id) == ("mem-1", "alice", "chat-a")
-    assert list(config.retrieval_config) == ["/users/{actorId}/preferences"]
+    # No recall here: it would add the preferences to the guarded user message (T-81).
+    assert not config.retrieval_config
     assert config.filter_restored_tool_context
     assert config.async_mode
     assert region == "eu-central-1"
