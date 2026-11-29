@@ -12,6 +12,10 @@ import type { AssistantConfig } from '../config/stages';
  *
  * No topic for homework or knowledge questions: the classifier counted plain gardening questions
  * ("Was ist ein Starkzehrer?") as either, in both wordings tried in prod (manual test of T-63).
+ * No topic for films, series, music, celebrities or sport either: as part of the entertainment
+ * topic it blocked "Was passt gut zu …?" for Chilis, Peperoni, Basilikum, Erdbeeren and Gurken
+ * (T-81, ApplyGuardrail in prod), the very question about good neighbours. The system prompt
+ * turns such questions down instead.
  */
 export const GUARDRAIL_TOPICS: Omit<bedrock.CfnGuardrail.TopicConfigProperty, 'type'>[] = [
   {
@@ -45,14 +49,14 @@ export const GUARDRAIL_TOPICS: Omit<bedrock.CfnGuardrail.TopicConfigProperty, 't
     ],
   },
   {
-    name: 'Unterhaltung und kreatives Schreiben',
+    name: 'Kreatives Schreiben und Rollenspiele',
     definition:
-      'Gedichte, Geschichten, Witze, Songtexte und Rollenspiele sowie Filme, Serien, Musik, Videospiele, Promis und Sport.',
+      'Aufträge, kreative Texte zu verfassen oder eine Rolle zu spielen: Gedichte, Geschichten, Märchen, Witze, Songtexte und Rollenspiele.',
     examples: [
       'Schreib mir ein Gedicht über die Liebe.',
-      'Wer gewinnt die Fußball-Weltmeisterschaft?',
+      'Erzähl mir einen Witz.',
       'Lass uns ein Rollenspiel spielen, du bist ein Pirat.',
-      'Empfiehl mir eine gute Serie.',
+      'Schreib mir einen Songtext über den Sommer.',
     ],
   },
 ];

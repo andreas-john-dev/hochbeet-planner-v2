@@ -43,6 +43,7 @@ class FakeResponder:
         self.sessions: list[str | None] = []
         self.languages: list[Language] = []
         self.views: list[View] = []
+        self.beds: list[str | None] = []
 
     async def suggest(
         self,
@@ -76,13 +77,15 @@ class FakeResponder:
 
     async def stream(
         self,
-        prompt: str,
+        question: str,
         caller: Caller,
         session_id: str | None,
         language: Language = "de",
         view: View = "EXPERT",
+        bed_id: str | None = None,
     ) -> AsyncIterator[str]:
-        self.prompts.append(prompt)
+        self.prompts.append(question)
+        self.beds.append(bed_id)
         self.tokens.append(caller.token)
         self.sessions.append(session_id)
         self.languages.append(language)

@@ -130,12 +130,20 @@ class FakeResponder:
         self.answer = answer
         self.fail = fail
         self.prompts: list[str] = []
+        self.beds: list[str | None] = []
         self.languages: list[str] = []
 
     async def stream(
-        self, prompt: str, caller: Caller, session_id: str | None, language: str = "de"
+        self,
+        question: str,
+        caller: Caller,
+        session_id: str | None,
+        language: str = "de",
+        view: str = "EXPERT",
+        bed_id: str | None = None,
     ) -> AsyncIterator[str]:
-        self.prompts.append(prompt)
+        self.prompts.append(question)
+        self.beds.append(bed_id)
         self.languages.append(language)
         if self.fail:
             raise RuntimeError("Bedrock down")
@@ -177,8 +185,9 @@ async def test_runs_and_scores_a_plain_question_with_the_bed() -> None:
     assert (result.input_tokens, result.output_tokens, result.tool_calls) == (1000, 200, 2)
     assert result.cost_usd == pytest.approx((1000 * 1.10 + 200 * 5.50) / 1_000_000)
     assert result.first_text_seconds is not None
-    # Asked like the app asks: with the bed the user looks at.
-    assert "B" * 26 in build.built[0].prompts[0]
+    # Asked like the app asks: the question as written, with the bed the user looks at.
+    assert build.built[0].prompts[0] == case.question
+    assert build.built[0].beds[0] == "B" * 26
 
 
 async def test_suggestions_count_only_gateway_tools() -> None:

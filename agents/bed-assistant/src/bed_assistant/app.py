@@ -22,7 +22,6 @@ from .prompt import (
     View,
     parse_memory_request,
     parse_request,
-    user_prompt,
 )
 from .quota import DailyQuota, Quota, QuotaExceededError
 from .responder import Responder, StrandsResponder
@@ -108,7 +107,12 @@ async def handle(
         if request.suggest and request.bed_id
         else events(
             responder.stream(
-                user_prompt(request), caller, session_id, request.language, request.view
+                request.message,
+                caller,
+                session_id,
+                request.language,
+                request.view,
+                request.bed_id,
             ),
             remaining,
             request.language,

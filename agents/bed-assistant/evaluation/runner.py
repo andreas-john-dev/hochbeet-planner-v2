@@ -8,7 +8,7 @@ from typing import Any
 
 from bed_assistant.app import suggestion_text
 from bed_assistant.auth import Caller
-from bed_assistant.prompt import AssistantRequest, user_prompt
+from bed_assistant.prompt import AssistantRequest
 from bed_assistant.responder import Responder
 
 from .bed import EvalBed
@@ -153,8 +153,9 @@ async def run_case(
                 bedId=bed_id if case.with_bed else None,
                 language=case.language,
             )
-            prompt = user_prompt(request)
-            async for chunk in responder.stream(prompt, caller, None, request.language):
+            async for chunk in responder.stream(
+                request.message, caller, None, request.language, request.view, request.bed_id
+            ):
                 if first_text is None:
                     first_text = time.perf_counter() - started
                 outcome.text += chunk
