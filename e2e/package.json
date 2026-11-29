@@ -10,7 +10,8 @@
     "screenshots": "playwright test -c playwright.screenshots.config.ts",
     "smoke": "playwright test -c playwright.smoke.config.ts",
     "test:docker": "./scripts/playwright-docker.sh",
-    "lighthouse": "playwright test -c playwright.lighthouse.config.ts"
+    "lighthouse": "playwright test -c playwright.lighthouse.config.ts",
+    "icons": "node scripts/app-icons.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.10.2",

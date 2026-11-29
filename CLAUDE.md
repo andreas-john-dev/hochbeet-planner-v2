@@ -48,6 +48,7 @@ pnpm --filter e2e test:docker    # Playwright im offiziellen Image wie in der CI
 pnpm --filter e2e test:docker --update-snapshots=changed   # Screenshot-Baselines neu erzeugen (Diff vorher ansehen)
 pnpm --filter e2e test           # Playwright direkt; schneller, aber Screenshots weichen außerhalb des Images leicht ab
 pnpm --filter e2e screenshots    # Ganzseiten-Screenshots aller Seiten nach e2e/screenshots-out/
+pnpm --filter e2e icons          # App-Icons (favicon.ico, apple-touch-icon.png) aus apps/web/public/favicon.svg neu rendern (T-79)
 pnpm --filter e2e lighthouse     # Lighthouse mobil gegen den Produktions-Build (vite preview), Schwelle 90; Berichte in e2e/lighthouse-out/
 SMOKE_BASE_URL=https://… pnpm --filter e2e smoke   # Smoke-Tests gegen eine deployte Stage; mit SMOKE_USER_EMAIL/-PASSWORD auch angemeldet
 pnpm --filter infra cdk synth    # CDK-CLI direkt, z. B. auch `cdk diff` oder `cdk ls`

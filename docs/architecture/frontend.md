@@ -152,6 +152,12 @@ Umsetzung (Stand T-35):
 - **Übergänge:** Seiten blenden kurz ein, das Abdunkeln hinter Dialogen ebenso; mit „Bewegung reduzieren“ entfällt beides. Dialoginhalte selbst bewegen sich nicht, damit Fokus und Scrollposition beim Öffnen stabil bleiben.
 - **Lighthouse:** `pnpm --filter e2e lighthouse` misst den Produktions-Build in `vite preview` (Mock-Auth und -API aus `config.dev.json`) mit dem mobilen Preset: Anmeldung, Beetübersicht, Editor und Katalog müssen bei Performance und Accessibility mindestens 90 erreichen. Der CI-Job `lighthouse` lädt die Berichte als Artefakt hoch. Lighthouse läuft per `npx` in fester Version statt als Abhängigkeit, weil es `@opentelemetry/api` in den Workspace zieht und damit vitest doppelt auflöst.
 - **375 px:** `shell.spec.ts` prüft weiterhin jede Seite auf horizontales Scrollen.
+- **App-Icons (T-79):**
+  - Die Icons zeigen das Logo: den weißen Spross (lucide `Sprout`) auf einem abgerundeten Quadrat in der Primärfarbe.
+  - Quelle ist `apps/web/public/favicon.svg`. Daraus rendert `pnpm --filter e2e icons` mit Chromium `favicon.ico` (32 px) und `apple-touch-icon.png` (180 px, eckig, weil iOS die Ecken selbst rundet).
+  - `index.html` verlinkt alle drei Dateien.
+  - Vite kopiert `public/` in den Build, der Deploy legt die Dateien neben `index.html` (no-cache). Pfade mit Dateiendung gehen nicht durch den SPA-Rewrite.
+  - `app-icons.spec.ts` prüft Links und Auslieferung.
 
 ## Mehrsprachigkeit
 
