@@ -2,7 +2,11 @@
 
 Web-App zum Planen von Hochbeeten: Beete maßstabsgetreu anlegen, Pflanzungen über die Wochen einer Saison setzen und dabei Warnungen zu Pflanzabstand, Nachbarschaft, Starkzehrern und Fruchtfolge sehen. Warnungen blockieren nie das Speichern.
 
+*Plan raised garden beds week by week, with warnings for spacing, companions, heavy feeders and crop rotation. The app is available in German and English.*
+
 Live unter https://hochbeet.andi-john-dev.de
+
+![Beet-Editor mit Zeitachse, Pflanzenpalette und Warnungen der Saison](docs/images/editor.png)
 
 ## Funktionen
 
@@ -11,7 +15,11 @@ Live unter https://hochbeet.andi-john-dev.de
 - **Pflanzenkatalog** mit 56 Sorten im Startkatalog, persönlichen Anpassungen und eigenen Sorten, die ein Admin für alle veröffentlichen kann.
 - **Anzucht**: Chargen von der Aussaat bis ins Beet mit Phase, Bestand und dem, was davon schon in Beeten verplant ist.
 - **Gastmodus** ohne Konto; die Daten lassen sich nach der Anmeldung übernehmen.
-- **Beet-Assistent** (für die Gruppe der Tester): erklärt Warnungen und macht geprüfte Pflanzvorschläge, auf Bedrock AgentCore mit festen Kostengrenzen.
+- **Beet-Assistent**: erklärt Warnungen und macht geprüfte Pflanzvorschläge, auf Bedrock AgentCore mit festen Kostengrenzen.
+
+> **Hinweis:** Der Beet-Assistent ist nur für freigeschaltete Tester und Admins sichtbar (Cognito-Gruppen `ai-testers` und `admins`). Im Gastmodus und für andere Konten fehlt der Button „Assistent“ im Editor. Lokal auf dem Dev-Server ist er mit `admin@example.com` zu sehen, dort mit einer festen Mock-Antwort.
+
+![Beet-Assistent mit Pflanzvorschlägen, die im Beet als Vorschau erscheinen](docs/images/assistant.png)
 
 ## Technik
 
@@ -77,3 +85,7 @@ Jeder grüne Commit auf `main` wird per GitHub Actions (OIDC) nach `prod` deploy
 ## Mitarbeit
 
 Aufgaben liegen als GitHub-Issues vor (Label `task`, Epics mit Label `epic`). Pro Issue ein PR mit `Closes #<nr>` und den abgehakten Akzeptanzkriterien; CI (Lint, Typecheck, Tests, Synth, Playwright, Lighthouse) muss grün sein. Die Arbeitsweise und Definition of Done stehen in [`CLAUDE.md`](./CLAUDE.md).
+
+## Lizenz
+
+[MIT](./LICENSE)
