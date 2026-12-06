@@ -22,6 +22,9 @@ import { BedEditorPage } from '@/routes/BedEditorPage';
 import { BedsPage } from '@/routes/BedsPage';
 import { CatalogPage } from '@/routes/CatalogPage';
 import { IconGalleryPage } from '@/routes/dev/IconGalleryPage';
+import { ImprintPage } from '@/routes/legal/ImprintPage';
+import { LegalLayout } from '@/routes/legal/LegalLayout';
+import { PrivacyPage } from '@/routes/legal/PrivacyPage';
 import { NotFoundPage } from '@/routes/NotFoundPage';
 import { PlantDetailPage } from '@/routes/PlantDetailPage';
 import { PlantFormPage } from '@/routes/PlantFormPage';
@@ -140,6 +143,18 @@ const bedEditorRoute = createRoute({
   staticData: { wide: true },
 });
 
+// Privacy policy and imprint (T-83): open to everyone, signed in, guest or signed out.
+const legalLayout = createRoute({
+  getParentRoute: () => rootRoute,
+  id: 'legal',
+  component: LegalLayout,
+});
+
+const legalChildren = [
+  createRoute({ getParentRoute: () => legalLayout, path: '/datenschutz', component: PrivacyPage }),
+  createRoute({ getParentRoute: () => legalLayout, path: '/impressum', component: ImprintPage }),
+];
+
 // Developer pages: public, no data.
 const iconGalleryRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -178,6 +193,7 @@ const routeTree = rootRoute.addChildren([
     }),
     adminRoute.addChildren(adminChildren),
   ]),
+  legalLayout.addChildren(legalChildren),
   iconGalleryRoute,
 ]);
 

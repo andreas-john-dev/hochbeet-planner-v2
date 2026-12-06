@@ -204,8 +204,24 @@ export const appPages: readonly AppPage[] = [
     access: 'admin',
   },
   { id: 'dev-icons', path: '/dev/icons', heading: 'Icon-Galerie', access: 'public' },
+  { id: 'datenschutz', path: '/datenschutz', heading: 'Datenschutzerklärung', access: 'public' },
+  { id: 'impressum', path: '/impressum', heading: 'Impressum', access: 'public' },
   // English: one entry per translated area.
   { id: 'en-anmelden', path: '/anmelden', heading: 'Sign in', access: 'public', language: 'en' },
+  {
+    id: 'en-datenschutz',
+    path: '/datenschutz',
+    heading: 'Privacy policy',
+    access: 'public',
+    language: 'en',
+  },
+  {
+    id: 'en-impressum',
+    path: '/impressum',
+    heading: 'Legal notice',
+    access: 'public',
+    language: 'en',
+  },
   { id: 'en-profil', path: '/profil', heading: 'Profile', access: 'user', language: 'en' },
   {
     id: 'en-beete',

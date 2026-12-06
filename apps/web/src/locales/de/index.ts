@@ -6,6 +6,7 @@ import { common } from './common';
 import { editor } from './editor';
 import { guestImport } from './guestImport';
 import { layout } from './layout';
+import { legal } from './legal';
 import { profile } from './profile';
 import { sowings } from './sowings';
 
@@ -21,6 +22,7 @@ export const de = {
   catalog,
   admin,
   guestImport,
+  legal,
 };
 
 export type Resources = typeof de;
