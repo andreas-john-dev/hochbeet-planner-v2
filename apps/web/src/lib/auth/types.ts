@@ -16,6 +16,8 @@ export interface AuthAdapter {
   resetPassword(email: string): Promise<void>;
   confirmResetPassword(email: string, code: string, newPassword: string): Promise<void>;
   signOut(): Promise<void>;
+  /** Deletes the signed-in user at the identity provider and signs out (T-84). */
+  deleteAccount(): Promise<void>;
   /** ID token for API calls, refreshed if needed; null when signed out. */
   getIdToken(): Promise<string | null>;
 }

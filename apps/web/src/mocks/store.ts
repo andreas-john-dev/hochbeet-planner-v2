@@ -76,6 +76,16 @@ export class MockStore {
     return limit - used - 1;
   }
 
+  /** Deletes the daily counter of `userId` (account deletion); returns how many days. */
+  clearAssistantQuota(userId: string): number {
+    const raw = this.storage.getItem(ASSISTANT_QUOTA_KEY);
+    const all = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+    if (!(userId in all)) return 0;
+    const { [userId]: _deleted, ...rest } = all;
+    this.storage.setItem(ASSISTANT_QUOTA_KEY, JSON.stringify(rest));
+    return 1;
+  }
+
   /** What the mock assistant remembers about `userId`, newest first. */
   readMemories(userId: string): AssistantMemory[] {
     return this.allMemories()[userId] ?? [];

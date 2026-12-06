@@ -77,4 +77,14 @@ describe('Amplify auth adapter', () => {
       createAmplifyAuthAdapter(config).confirmSignUp('a@example.com', '1'),
     ).rejects.toMatchObject({ code: 'CodeMismatchException' });
   });
+
+  it('deletes the Cognito user with its own token and wraps errors', async () => {
+    vi.mocked(amplifyAuth.deleteUser).mockResolvedValue();
+    await createAmplifyAuthAdapter(config).deleteAccount();
+    expect(amplifyAuth.deleteUser).toHaveBeenCalledOnce();
+    vi.mocked(amplifyAuth.deleteUser).mockRejectedValue(cognitoError('NotAuthorizedException'));
+    await expect(createAmplifyAuthAdapter(config).deleteAccount()).rejects.toMatchObject({
+      code: 'NotAuthorizedException',
+    });
+  });
 });

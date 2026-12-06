@@ -52,6 +52,10 @@ export function AuthProvider({ adapter, children }: { adapter: AuthAdapter; chil
         await adapter.signOut();
         update(null, false);
       },
+      deleteAccount: async () => {
+        await adapter.deleteAccount();
+        update(null, false);
+      },
       startGuest: () => {
         update(null, true);
       },

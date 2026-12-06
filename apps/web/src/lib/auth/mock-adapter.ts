@@ -122,6 +122,13 @@ export function createMockAuthAdapter(storage: Storage = localStorage): AuthAdap
       save({ ...load(), session: null });
       return Promise.resolve();
     },
+    deleteAccount() {
+      const { session, accounts } = load();
+      if (!session) return Promise.reject(new AuthFailure('NotAuthorizedException'));
+      const { [session]: _deleted, ...rest } = accounts;
+      save({ accounts: rest, session: null });
+      return Promise.resolve();
+    },
     getIdToken() {
       // `mock-id-token.<email>`, plus `|<groups>` like `cognito:groups` for group members.
       const { session, accounts } = load();

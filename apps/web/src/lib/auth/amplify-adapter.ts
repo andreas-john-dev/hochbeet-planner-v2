@@ -75,6 +75,10 @@ export function createAmplifyAuthAdapter(config: AppConfig): AuthAdapter {
     async signOut() {
       await call(() => amplifyAuth.signOut());
     },
+    // Cognito DeleteUser with the user's own access token; Amplify then clears the session.
+    async deleteAccount() {
+      await call(() => amplifyAuth.deleteUser());
+    },
     async getIdToken() {
       try {
         const { tokens } = await amplifyAuth.fetchAuthSession();

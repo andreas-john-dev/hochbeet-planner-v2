@@ -25,6 +25,8 @@ export interface AuthContextValue {
   /** Re-reads the current user, e.g. after sign-in. */
   refresh: () => Promise<AuthUser | null>;
   signOut: () => Promise<void>;
+  /** Deletes the user at the identity provider and signs out; the data must be gone first. */
+  deleteAccount: () => Promise<void>;
   /** Starts guest mode („Ohne Konto ausprobieren“). */
   startGuest: () => void;
   /** Ends guest mode; the guest's data stays for a later visit unless `deleteData`. */

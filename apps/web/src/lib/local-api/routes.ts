@@ -190,6 +190,24 @@ export function localRoutes({ repo, globals, newId = () => ulid() }: LocalApiOpt
       return noContent();
     }),
 
+    // Account deletion (T-84), like the services: each deletes only its own part; 204 always.
+    route('DELETE', '/api/catalog/account', () => {
+      repo.write({ ...repo.read(), ownPlants: [], overrides: {} });
+      return noContent();
+    }),
+
+    route('DELETE', '/api/garden/account', () => {
+      const {
+        beds: _beds,
+        plantings: _plantings,
+        sowings: _sowings,
+        settings: _settings,
+        ...rest
+      } = repo.read();
+      repo.write({ ...rest, beds: [], plantings: [] });
+      return noContent();
+    }),
+
     route('GET', '/api/garden/settings', () =>
       json<GardenSettings>(repo.read().settings ?? DEFAULT_GARDEN_SETTINGS),
     ),
