@@ -19,6 +19,9 @@ export function createMockFetch(store = new MockStore()): typeof fetch {
       return handle(publicRoutes(store), request);
     }
     if (!user) return localizeResponse(error('signIn', 401), requestLocale(request));
+    if (store.takeFailure(request.method, new URL(request.url).pathname)) {
+      return localizeResponse(error('server', 500), requestLocale(request));
+    }
     const routes = [
       ...localRoutes({ repo: store.repository(user.id), globals: () => store.readCatalog() }),
       ...mockRoutes(store, user),

@@ -8,7 +8,7 @@ const record = (search: unknown): Record<string, unknown> =>
 export interface SignInSearch {
   redirect?: string | undefined;
   email?: string | undefined;
-  hinweis?: 'bestaetigt' | 'passwort' | undefined;
+  hinweis?: 'bestaetigt' | 'passwort' | 'geloescht' | undefined;
 }
 
 export function parseSignInSearch(search: unknown): SignInSearch {
@@ -16,7 +16,7 @@ export function parseSignInSearch(search: unknown): SignInSearch {
   return {
     redirect: str(s.redirect),
     email: str(s.email),
-    hinweis: oneOf(s.hinweis, ['bestaetigt', 'passwort'] as const),
+    hinweis: oneOf(s.hinweis, ['bestaetigt', 'passwort', 'geloescht'] as const),
   };
 }
 

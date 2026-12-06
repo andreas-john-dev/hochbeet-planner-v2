@@ -21,6 +21,7 @@ export const auth: typeof de = {
     signUp: 'Sign up',
     confirmed: 'Your account is confirmed. You can sign in now.',
     passwordChanged: 'Your password has been changed. Sign in with your new password.',
+    accountDeleted: 'Your account and your data have been deleted.',
   },
   signUp: {
     title: 'Sign up',

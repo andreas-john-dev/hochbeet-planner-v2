@@ -1,4 +1,7 @@
-/** Profile page with its cards: account, appearance, language, view, garden and assistant. */
+/**
+ * Profile page with its cards: account, appearance, language, view, garden, assistant and
+ * deleting the account.
+ */
 export const profile = {
   title: 'Profil',
   description: 'Konto und Einstellungen.',
@@ -43,5 +46,17 @@ export const profile = {
     confirmTitle: 'Alles löschen, was der Assistent weiß?',
     confirmText:
       'Gelöscht werden alle gemerkten Vorlieben und die gespeicherten Gespräche. Das lässt sich nicht rückgängig machen.',
+  },
+  deleteAccount: {
+    title: 'Konto löschen',
+    description:
+      'Löscht dein Konto mit allen Beeten, Anzucht-Chargen, eigenen Sorten, Einstellungen und allem, was sich der Beet-Assistent gemerkt hat. Das lässt sich nicht rückgängig machen.',
+    open: 'Konto löschen',
+    confirmTitle: 'Konto endgültig löschen?',
+    confirmText:
+      'Gelöscht werden dein Konto, alle Beete, Anzucht-Chargen, eigenen Sorten, Einstellungen und alles, was sich der Beet-Assistent gemerkt hat. Sorten, die in den gemeinsamen Katalog übernommen wurden, bleiben dort, ohne Hinweis auf dich.',
+    emailLabel: 'Gib zur Bestätigung deine E-Mail-Adresse ein',
+    confirm: 'Endgültig löschen',
+    deleting: 'Wird gelöscht …',
   },
 };

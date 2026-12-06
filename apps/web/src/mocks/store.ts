@@ -9,6 +9,11 @@ const IMPORTS_KEY = 'hochbeet-mock-imports';
 export const ASSISTANT_QUOTA_KEY = 'hochbeet-mock-assistant';
 /** Preferences the mock assistant remembers per user; Playwright seeds it. */
 export const ASSISTANT_MEMORY_KEY = 'hochbeet-mock-assistant-memory';
+/**
+ * Requests that fail once with 500, as `"<METHOD> <path>"`; Playwright sets it to test error
+ * handling, because the mock API answers inside the browser where `page.route()` cannot.
+ */
+export const MOCK_FAILURES_KEY = 'hochbeet-mock-failures';
 
 /**
  * Mock API data per user plus the global catalogue shared by all users (the start catalogue
@@ -84,6 +89,17 @@ export class MockStore {
     const { [userId]: _deleted, ...rest } = all;
     this.storage.setItem(ASSISTANT_QUOTA_KEY, JSON.stringify(rest));
     return 1;
+  }
+
+  /** True (once) if `MOCK_FAILURES_KEY` lists this request; the entry is used up. */
+  takeFailure(method: string, path: string): boolean {
+    const raw = this.storage.getItem(MOCK_FAILURES_KEY);
+    const failures = raw ? (JSON.parse(raw) as string[]) : [];
+    const index = failures.indexOf(`${method} ${path}`);
+    if (index < 0) return false;
+    failures.splice(index, 1);
+    this.storage.setItem(MOCK_FAILURES_KEY, JSON.stringify(failures));
+    return true;
   }
 
   /** What the mock assistant remembers about `userId`, newest first. */

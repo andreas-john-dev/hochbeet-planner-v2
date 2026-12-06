@@ -19,6 +19,7 @@ export const auth = {
     signUp: 'Registrieren',
     confirmed: 'Dein Konto ist bestätigt. Du kannst dich jetzt anmelden.',
     passwordChanged: 'Dein Passwort wurde geändert. Melde dich mit dem neuen Passwort an.',
+    accountDeleted: 'Dein Konto und deine Daten sind gelöscht.',
   },
   signUp: {
     title: 'Registrieren',

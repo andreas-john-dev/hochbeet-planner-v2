@@ -8,7 +8,7 @@ import type {
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ASSISTANT_PATH } from '@/lib/assistant';
 import { createMockFetch } from './fetch';
-import { ASSISTANT_QUOTA_KEY, MockStore } from './store';
+import { ASSISTANT_QUOTA_KEY, MOCK_FAILURES_KEY, MockStore } from './store';
 
 const auth = (email: string) => ({ Authorization: `Bearer mock-id-token.${email}` });
 const json = { 'Content-Type': 'application/json' };
@@ -74,6 +74,18 @@ describe('mock API', () => {
       body: JSON.stringify({ account: 'delete' }),
     });
     expect(refused.status).toBe(403);
+  });
+
+  it('fails a request once when Playwright asks for it', async () => {
+    localStorage.setItem(MOCK_FAILURES_KEY, JSON.stringify(['DELETE /api/garden/account']));
+    const remove = () =>
+      fetchFn('/api/garden/account', { method: 'DELETE', headers: auth('test@example.com') });
+    const failed = await remove();
+    expect(failed.status).toBe(500);
+    expect(await failed.json()).toEqual({
+      message: 'Da ist etwas schiefgegangen. Bitte versuche es später erneut.',
+    });
+    expect((await remove()).status).toBe(204);
   });
 
   it('answers 401 without token, like the services', async () => {
