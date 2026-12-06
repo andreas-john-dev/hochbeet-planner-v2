@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import type { z } from 'zod';
 import { FormField, FormMessage } from '@/components/FormField';
 import { Button } from '@/components/ui/button';
@@ -69,6 +69,17 @@ function SignUpForm() {
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? t('signUp.submitting') : t('signUp.submit')}
         </Button>
+        <p className="text-muted-foreground text-xs">
+          <Trans
+            t={t}
+            i18nKey="signUp.privacy"
+            components={{
+              privacy: (
+                <Link to="/datenschutz" className="text-primary font-medium hover:underline" />
+              ),
+            }}
+          />
+        </p>
       </form>
       <p className="text-muted-foreground mt-6 text-center text-sm">
         {t('signUp.haveAccount')}{' '}

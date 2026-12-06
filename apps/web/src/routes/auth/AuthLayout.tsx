@@ -1,6 +1,7 @@
 import { Link, Outlet } from '@tanstack/react-router';
 import { Logo } from '@/components/layout/Logo';
 import { LanguageToggle } from '@/components/layout/LanguageToggle';
+import { LegalLinks } from '@/components/layout/LegalLinks';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 
 /** Centered card layout for sign-in, sign-up and password reset, with language and theme. */
@@ -21,6 +22,9 @@ export function AuthLayout() {
           <Outlet />
         </div>
       </main>
+      <footer className="flex justify-center px-4 pb-6">
+        <LegalLinks />
+      </footer>
     </div>
   );
 }

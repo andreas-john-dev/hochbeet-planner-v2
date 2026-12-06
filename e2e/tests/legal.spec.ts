@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, open, signInAs, test } from './fixtures';
 import type { Access } from './pages';
 
@@ -44,5 +45,68 @@ test.describe('legal pages', () => {
       await open(page, '/impressum', 'Legal notice');
       await expect(page.getByRole('main')).toContainText('Johann-Strauß-Straße 13');
     });
+  });
+});
+
+test.describe('links to the legal pages', () => {
+  const legalNav = (page: Page) =>
+    page.getByRole('navigation', { name: 'Rechtliches' }).filter({ visible: true });
+
+  test('sidebar links to privacy policy, imprint and GitHub, also collapsed', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Phones have the links at the end of the page.');
+    await signInAs(page, 'user');
+    await open(page, '/beete', 'Meine Beete');
+    await expect(
+      legalNav(page).getByRole('link', { name: 'Open Source auf GitHub' }),
+    ).toHaveAttribute('href', REPOSITORY_URL);
+    await legalNav(page).getByRole('link', { name: 'Datenschutz' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Datenschutzerklärung' }),
+    ).toBeVisible();
+
+    await open(page, '/beete', 'Meine Beete');
+    await page.getByRole('button', { name: 'Menü einklappen' }).click();
+    const imprint = legalNav(page).getByRole('link', { name: 'Impressum' });
+    await expect(imprint).toHaveAttribute('title', 'Impressum');
+    await imprint.click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Impressum' })).toBeVisible();
+  });
+
+  test('phones show the links at the end of the page', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'The desktop has them in the sidebar.');
+    await signInAs(page, 'guest');
+    await open(page, '/beete', 'Meine Beete');
+    const imprint = legalNav(page).getByRole('link', { name: 'Impressum' });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(imprint).toBeInViewport();
+    // Not hidden behind the bottom navigation.
+    const link = await imprint.boundingBox();
+    const bottomNav = await page.locator('[data-screenshot="bottom-nav"]').boundingBox();
+    expect((link?.y ?? 0) + (link?.height ?? 0)).toBeLessThanOrEqual(bottomNav?.y ?? 0);
+  });
+
+  test('sign-in pages link to the legal pages', async ({ page }) => {
+    await open(page, '/anmelden', 'Anmelden');
+    await expect(legalNav(page).getByRole('link', { name: 'Datenschutz' })).toHaveAttribute(
+      'href',
+      '/datenschutz',
+    );
+    await expect(legalNav(page).getByRole('link', { name: 'Impressum' })).toHaveAttribute(
+      'href',
+      '/impressum',
+    );
+    await open(page, '/registrieren', 'Registrieren');
+    await expect(
+      page.getByRole('main').getByRole('link', { name: 'Datenschutzerklärung' }),
+    ).toHaveAttribute('href', '/datenschutz');
+  });
+
+  test('legal pages link to each other', async ({ page }) => {
+    await open(page, '/datenschutz', 'Datenschutzerklärung');
+    await legalNav(page).getByRole('link', { name: 'Impressum' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Impressum' })).toBeVisible();
   });
 });

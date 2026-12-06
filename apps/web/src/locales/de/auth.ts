@@ -27,6 +27,8 @@ export const auth = {
     submitting: 'Registrieren …',
     haveAccount: 'Schon ein Konto?',
     signIn: 'Anmelden',
+    privacy:
+      'Wie wir mit deinen Daten umgehen, steht in der <privacy>Datenschutzerklärung</privacy>.',
   },
   confirm: {
     title: 'E-Mail bestätigen',

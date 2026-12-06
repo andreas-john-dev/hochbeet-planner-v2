@@ -2,6 +2,7 @@ import { Link, Outlet } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LanguageToggle } from '@/components/layout/LanguageToggle';
+import { LegalLinks } from '@/components/layout/LegalLinks';
 import { Logo } from '@/components/layout/Logo';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 
@@ -32,6 +33,9 @@ export function LegalLayout() {
         </Link>
         <Outlet />
       </main>
+      <footer className="flex justify-center border-t px-4 py-6">
+        <LegalLinks />
+      </footer>
     </div>
   );
 }
