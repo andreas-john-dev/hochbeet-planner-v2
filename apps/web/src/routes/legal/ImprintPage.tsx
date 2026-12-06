@@ -17,10 +17,8 @@ export function ImprintPage() {
           <LegalText text={t('imprint.email', LEGAL_VALUES)} />
         </p>
       </section>
-      <LegalSection id="imprint.sections.responsible" />
       <LegalSection id="imprint.sections.project" />
       <LegalSection id="imprint.sections.content" />
-      <LegalSection id="imprint.sections.links" />
     </article>
   );
 }

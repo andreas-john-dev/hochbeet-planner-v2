@@ -2,19 +2,17 @@ import { format, parseISO } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import type { legal } from '@/locales/de/legal';
 import { useDateLocale } from '@/lib/i18n';
-import { PRIVACY_UPDATED } from '@/lib/legal';
-import { LegalSection, OperatorAddress } from './LegalText';
+import { LEGAL_VALUES, PRIVACY_UPDATED } from '@/lib/legal';
+import { LegalSection, LegalText, OperatorAddress } from './LegalText';
 
 type Section = keyof typeof legal.privacy.sections;
 
 const SECTIONS: readonly Section[] = [
   'summary',
   'hosting',
-  'visit',
   'guest',
   'account',
   'garden',
-  'publication',
   'assistant',
   'logs',
   'storage',
@@ -38,6 +36,9 @@ export function PrivacyPage() {
       </header>
       <LegalSection id="privacy.sections.controller">
         <OperatorAddress />
+        <p className="leading-relaxed">
+          <LegalText text={t('privacy.contact', LEGAL_VALUES)} />
+        </p>
       </LegalSection>
       {SECTIONS.map((section) => (
         <LegalSection key={section} id={`privacy.sections.${section}`} />
