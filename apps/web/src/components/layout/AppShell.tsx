@@ -41,7 +41,7 @@ export function AppShell() {
         data-screenshot="sidebar"
         data-collapsed={collapsed || undefined}
         className={cn(
-          'bg-sidebar sticky top-0 hidden h-dvh flex-col border-r md:flex',
+          'bg-sidebar sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r md:flex',
           collapsed ? 'items-center px-2 py-4' : 'p-4',
         )}
       >

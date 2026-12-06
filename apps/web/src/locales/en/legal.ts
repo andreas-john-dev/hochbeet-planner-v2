@@ -54,7 +54,7 @@ export const legal: typeof de = {
       garden: {
         title: 'Your garden data',
         body: [
-          'With an account, the app stores your beds, plantings, seedlings, own varieties and settings in a database at AWS in Frankfurt, linked to your account ID. If you suggest a variety for the shared catalogue, the administrators see its details, but not your email address.',
+          'With an account, the app stores your beds, plantings, seedlings, own varieties and settings in a database at AWS in Frankfurt, linked to your account ID. If you suggest a variety for the shared catalogue, the administrators see its details, but not your email address. If they accept it, it becomes part of the public catalogue, without any reference to you.',
           'The legal basis is the performance of our user agreement (Art. 6(1)(b) GDPR).',
         ],
       },

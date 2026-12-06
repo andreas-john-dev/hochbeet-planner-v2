@@ -34,7 +34,7 @@ export const legal = {
         title: 'Hosting bei Amazon Web Services',
         body: [
           'Die App läuft bei Amazon Web Services EMEA SARL, Luxemburg („AWS“), die Daten in meinem Auftrag verarbeitet (Art. 28 DSGVO). Gespeichert wird in Frankfurt am Main. Die Seiten liefert Amazon CloudFront aus, auch über Server außerhalb der EU.',
-          'Beim Aufruf verarbeitet AWS technisch nötige Daten wie deine IP-Adresse, um die Seiten auszuliefern. Die Aufrufe selbst werden nicht protokolliert.',
+          'Beim Aufruf verarbeitet AWS technisch nötige Daten wie deine IP-Adresse, um die Seiten auszuliefern. Die Seitenaufrufe selbst werden nicht protokolliert.',
           'AWS gehört zur Amazon.com, Inc. in den USA. Für Übermittlungen dorthin gelten das EU-U.S. Data Privacy Framework und die Standardvertragsklauseln der EU-Kommission.',
           'Rechtsgrundlage ist mein berechtigtes Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO), mit Konto die Erfüllung des Nutzungsverhältnisses (Art. 6 Abs. 1 lit. b DSGVO).',
         ],
@@ -56,7 +56,7 @@ export const legal = {
       garden: {
         title: 'Deine Gartendaten',
         body: [
-          'Mit Konto speichert die App deine Beete, Pflanzungen, Anzucht, eigenen Sorten und Einstellungen in einer Datenbank bei AWS in Frankfurt, verknüpft mit deiner Konto-ID. Schlägst du eine Sorte für den gemeinsamen Katalog vor, sehen die Administratoren ihre Angaben, nicht aber deine E-Mail-Adresse.',
+          'Mit Konto speichert die App deine Beete, Pflanzungen, Anzucht, eigenen Sorten und Einstellungen in einer Datenbank bei AWS in Frankfurt, verknüpft mit deiner Konto-ID. Schlägst du eine Sorte für den gemeinsamen Katalog vor, sehen die Administratoren ihre Angaben, nicht aber deine E-Mail-Adresse. Nehmen sie die Sorte an, ist sie Teil des öffentlichen Katalogs, ohne Hinweis auf dich.',
           'Rechtsgrundlage ist die Erfüllung des Nutzungsverhältnisses (Art. 6 Abs. 1 lit. b DSGVO).',
         ],
       },

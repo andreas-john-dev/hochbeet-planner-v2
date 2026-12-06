@@ -37,6 +37,15 @@ test.describe('legal pages', () => {
     await expect(main).toContainText('Bayerisches Landesamt für Datenschutzaufsicht');
   });
 
+  test('privacy policy says what becomes public and what is logged', async ({ page }) => {
+    await open(page, '/datenschutz', 'Datenschutzerklärung');
+    const main = page.getByRole('main');
+    // A suggested variety, once accepted, is part of the public catalogue.
+    await expect(main).toContainText('öffentlich');
+    // Page requests are not logged, unlike requests to the app's API (section "Protokolle").
+    await expect(main).toContainText('Die Seitenaufrufe selbst werden nicht protokolliert.');
+  });
+
   test.describe('in English', () => {
     test.use({ language: 'en' });
 

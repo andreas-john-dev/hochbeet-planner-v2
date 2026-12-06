@@ -67,3 +67,13 @@ test('the collapsed sidebar has no WCAG A/AA violations', async ({ page }) => {
     .analyze();
   expect(violations.map((v) => v.id)).toEqual([]);
 });
+
+test('keeps the lower controls reachable on a short window', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 420 });
+  await signInAs(page, 'user');
+  await open(page, '/beete', 'Meine Beete');
+  await page.getByRole('button', { name: 'Menü einklappen' }).click();
+  const github = sidebar(page).getByRole('link', { name: 'Open Source auf GitHub' });
+  await github.scrollIntoViewIfNeeded();
+  await expect(github).toBeInViewport();
+});
