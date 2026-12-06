@@ -85,7 +85,7 @@ export const legal = {
       deletion: {
         title: 'Speicherdauer und Löschung',
         body: [
-          'Konto und Gartendaten bleiben gespeichert, solange du dein Konto hast. Zum Löschen schreib an <mail>{{email}}</mail>; ich lösche dann innerhalb eines Monats. Aus den Sicherungen der Datenbank verschwinden die Daten nach höchstens 35 Tagen, aus den Protokollen nach den oben genannten Fristen.',
+          'Konto und Gartendaten bleiben gespeichert, solange du dein Konto hast. Im Profil kannst du dein Konto jederzeit löschen; die App löscht dann sofort dein Konto, deine Gartendaten, eigenen Sorten und alles, was sich der Beet-Assistent gemerkt hat. Sorten, die in den gemeinsamen Katalog übernommen wurden, bleiben dort ohne Hinweis auf dich. Aus den Sicherungen der Datenbank verschwinden die Daten nach höchstens 35 Tagen, aus den Protokollen nach den oben genannten Fristen.',
         ],
       },
       rights: {

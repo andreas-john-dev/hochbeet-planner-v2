@@ -46,6 +46,13 @@ test.describe('legal pages', () => {
     await expect(main).toContainText('Die Seitenaufrufe selbst werden nicht protokolliert.');
   });
 
+  test('privacy policy explains deleting the account in the profile', async ({ page }) => {
+    await open(page, '/datenschutz', 'Datenschutzerklärung');
+    const main = page.getByRole('main');
+    await expect(main).toContainText('Im Profil kannst du dein Konto jederzeit löschen');
+    await expect(main).toContainText('nach höchstens 35 Tagen');
+  });
+
   test.describe('in English', () => {
     test.use({ language: 'en' });
 

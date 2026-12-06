@@ -83,7 +83,7 @@ export const legal: typeof de = {
       deletion: {
         title: 'Retention and deletion',
         body: [
-          'Your account and garden data are kept as long as you have an account. To delete it, write to <mail>{{email}}</mail>; I will then delete it within one month. The data disappears from the database backups after 35 days at most, and from the logs after the periods stated above.',
+          'Your account and garden data are kept as long as you have an account. You can delete your account in your profile at any time; the app then immediately deletes your account, your garden data, own varieties and everything the bed assistant remembers. Varieties accepted into the shared catalogue stay there without any reference to you. The data disappears from the database backups after 35 days at most, and from the logs after the periods stated above.',
         ],
       },
       rights: {
