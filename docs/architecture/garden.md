@@ -27,6 +27,7 @@ Eine Query mit `begins_with BED#<bedId>` lädt ein Beet samt allen Pflanzungen �
 | PUT | `/garden/sowings/{id}` | Charge ändern (Phase, Bestand, Standort, Notiz …) |
 | DELETE | `/garden/sowings/{id}` | Charge löschen; verknüpfte Pflanzungen bleiben |
 | POST | `/garden/import` | Beete, Pflanzungen und Chargen aus dem Gastmodus übernehmen |
+| DELETE | `/garden/account` | Alle Gartendaten des Users löschen (Konto löschen) |
 | GET | `/garden/settings` | Einstellungen des Users, ohne Eintrag die Standardwerte |
 | PUT | `/garden/settings` | Einstellungen ersetzen; ohne `view` bleibt die gespeicherte Ansicht |
 
@@ -62,6 +63,7 @@ Verkleinert ein User sein Beet, bleiben Pflanzungen außerhalb erhalten und erze
   - Die Eigenschaft `MigrationVersion` ist fest (`VIEW_MIGRATION_VERSION = 1`), deshalb läuft sie genau einmal, beim Deploy, der sie hinzufügt. Sie ist idempotent und überschreibt nie eine gesetzte Ansicht. Ein erneuter Lauf würde aber auch neue User mit Beeten und ohne gespeicherte Ansicht umstellen; die Version also nie erhöhen.
   - Wer sich danach registriert, hat keine Einstellungen und startet einfach.
 - **Import aus dem Gastmodus** (`POST /garden/import`, `src/garden/import.ts`): siehe „Übernahme aus dem Gastmodus“.
+- **Konto löschen** (`DELETE /garden/account`, T-84): löscht alle Einträge unter `USER#<sub>` (Beete, Pflanzungen, Chargen, Einstellungen, Importe) mit einzelnen `DeleteItem`, 25 parallel, und antwortet immer 204, auch ohne Daten. So kann die App den Schritt nach einem Fehler einfach wiederholen; den Ablauf über alle Services steuert die App (siehe `frontend.md`).
 - **Mandantentrennung:** Fremde und unbekannte Beete liefern 404. Weil der User Teil jedes Schlüssels ist, kann eine Query nie fremde Beete treffen.
 - **Tests:** Integrationstests gegen DynamoDB Local; die Hilfsfunktionen dafür stellt `@hochbeet/service-kit/testing` bereit.
 

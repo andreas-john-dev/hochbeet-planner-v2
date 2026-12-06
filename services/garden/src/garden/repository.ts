@@ -307,6 +307,18 @@ export class GardenRepository {
     }
   }
 
+  /**
+   * Deletes every item of the user (account deletion, T-84): beds, plantings, sowing batches,
+   * settings and import records. Returns how many items were deleted; 0 when there are none.
+   */
+  async deleteUserData(userId: string): Promise<number> {
+    const keys = (await this.query(userId)).map((item) => ({ PK: item.PK, SK: item.SK }));
+    for (let i = 0; i < keys.length; i += DELETE_CONCURRENCY) {
+      await Promise.all(keys.slice(i, i + DELETE_CONCURRENCY).map((key) => this.delete(key)));
+    }
+    return keys.length;
+  }
+
   private async ifConditionHolds(write: () => Promise<unknown>): Promise<boolean> {
     try {
       await write();
