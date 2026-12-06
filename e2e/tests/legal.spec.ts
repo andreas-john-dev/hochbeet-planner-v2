@@ -80,7 +80,9 @@ test.describe('links to the legal pages', () => {
     await signInAs(page, 'guest');
     await open(page, '/beete', 'Meine Beete');
     const imprint = legalNav(page).getByRole('link', { name: 'Impressum' });
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+    });
     await expect(imprint).toBeInViewport();
     // Not hidden behind the bottom navigation.
     const link = await imprint.boundingBox();
