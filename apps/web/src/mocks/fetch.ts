@@ -23,7 +23,13 @@ export function createMockFetch(store = new MockStore()): typeof fetch {
       return localizeResponse(error('server', 500), requestLocale(request));
     }
     const routes = [
-      ...localRoutes({ repo: store.repository(user.id), globals: () => store.readCatalog() }),
+      ...localRoutes({
+        repo: store.repository(user.id),
+        globals: () => store.readCatalog(),
+        onAccountDeleted: (service) => {
+          store.deleteImports(user.id, service);
+        },
+      }),
       ...mockRoutes(store, user),
       ...assistantRoutes(store, user),
     ];

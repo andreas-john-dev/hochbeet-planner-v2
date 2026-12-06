@@ -76,6 +76,35 @@ describe('mock API', () => {
     expect(refused.status).toBe(403);
   });
 
+  it('forgets the import records of the deleted part of an account', async () => {
+    const store = new MockStore(localStorage);
+    fetchFn = createMockFetch(store);
+    const user = 'test@example.com';
+    const send = (method: string, path: string, body?: unknown) =>
+      fetchFn(path, {
+        method,
+        headers: { ...auth(user), ...json },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+    const importId = '01J9ZQ3W8D6V2K5M7N8P9R0XYZ';
+    expect(
+      (await send('POST', '/api/catalog/import', { importId, ownPlants: [], overrides: [] }))
+        .status,
+    ).toBe(200);
+    expect(
+      (await send('POST', '/api/garden/import', { importId, beds: [], plantings: [] })).status,
+    ).toBe(200);
+    expect(store.readImport(`${user}|garden|${importId}`)).toBeDefined();
+
+    expect((await send('DELETE', '/api/garden/account')).status).toBe(204);
+    expect(store.readImport(`${user}|garden|${importId}`)).toBeUndefined();
+    // The catalog's part goes with the catalog step only.
+    expect(store.readImport(`${user}|catalog|${importId}`)).toBeDefined();
+
+    expect((await send('DELETE', '/api/catalog/account')).status).toBe(204);
+    expect(store.readImport(`${user}|catalog|${importId}`)).toBeUndefined();
+  });
+
   it('fails a request once when Playwright asks for it', async () => {
     localStorage.setItem(MOCK_FAILURES_KEY, JSON.stringify(['DELETE /api/garden/account']));
     const remove = () =>

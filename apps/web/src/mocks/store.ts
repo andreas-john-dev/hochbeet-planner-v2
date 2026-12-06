@@ -81,6 +81,15 @@ export class MockStore {
     return limit - used - 1;
   }
 
+  /** Forgets the import records of `userId` for one service (account deletion). */
+  deleteImports(userId: string, service: 'garden' | 'catalog') {
+    const raw = this.storage.getItem(IMPORTS_KEY);
+    const all = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+    const prefix = `${userId}|${service}|`;
+    const kept = Object.entries(all).filter(([key]) => !key.startsWith(prefix));
+    this.storage.setItem(IMPORTS_KEY, JSON.stringify(Object.fromEntries(kept)));
+  }
+
   /** Deletes the daily counter of `userId` (account deletion); returns how many days. */
   clearAssistantQuota(userId: string): number {
     const raw = this.storage.getItem(ASSISTANT_QUOTA_KEY);

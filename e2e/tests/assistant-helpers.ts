@@ -50,7 +50,8 @@ export async function requestSuggestions(page: Page) {
 }
 
 /** Preferences the mock assistant remembers per user (MockStore, ASSISTANT_MEMORY_KEY). */
-const MEMORY_KEY = 'hochbeet-mock-assistant-memory';
+/** Preferences of the mock assistant per user (ASSISTANT_MEMORY_KEY in apps/web/src/mocks). */
+export const MEMORY_KEY = 'hochbeet-mock-assistant-memory';
 
 /** Example preferences, as AgentCore Memory would extract them from conversations. */
 export const EXAMPLE_PREFERENCES = [

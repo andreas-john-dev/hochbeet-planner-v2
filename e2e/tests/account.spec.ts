@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
-import { openDeleteAccountDialog } from './account-helpers';
-import { EXAMPLE_PREFERENCES, seedAssistantMemories } from './assistant-helpers';
+import { MOCK_FAILURES_KEY, openDeleteAccountDialog } from './account-helpers';
+import { EXAMPLE_PREFERENCES, MEMORY_KEY, seedAssistantMemories } from './assistant-helpers';
 import { expect, open, signInAs, test, USERS } from './fixtures';
 import { exampleGarden, MOCK_API_KEY, seedGarden } from './garden';
 
@@ -48,19 +48,19 @@ test.describe('delete account', () => {
       .fill(USERS.admin.email);
     await confirm(page).click();
     await expect(page).toHaveURL(/\/anmelden/);
-    const memories = await stored(page, 'hochbeet-mock-assistant-memory');
+    const memories = await stored(page, MEMORY_KEY);
     expect(memories[USERS.admin.email]).toEqual([]);
   });
 
   test('keeps the account when a step fails and lets the user try again', async ({ page }) => {
     await signInAs(page, 'user');
     // The mock API answers in the browser; it fails this request once (MOCK_FAILURES_KEY).
-    await page.addInitScript(() => {
+    await page.addInitScript((key) => {
       if (!sessionStorage.getItem('failure-seeded')) {
         sessionStorage.setItem('failure-seeded', '1');
-        localStorage.setItem('hochbeet-mock-failures', '["DELETE /api/garden/account"]');
+        localStorage.setItem(key, JSON.stringify(['DELETE /api/garden/account']));
       }
-    });
+    }, MOCK_FAILURES_KEY);
     await open(page, '/profil', 'Profil');
     await openDeleteAccountDialog(page);
     await dialog(page)

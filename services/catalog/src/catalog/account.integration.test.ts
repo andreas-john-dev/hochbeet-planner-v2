@@ -1,4 +1,4 @@
-import { QueryCommand } from '@aws-sdk/lib-dynamodb';
+import { PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import type {
   CatalogPlant,
   ListPlantsResponse,
@@ -11,13 +11,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../app';
 import { writeSeed } from '../seed/handler';
 import { seedItems } from '../seed/items';
-import { userPk } from '../table';
+import { overrideSk, userPk } from '../table';
 import { startCatalogTable } from '../test/dynamodb-local';
 import { authorized, seedPlant, USER_A, USER_B } from '../test/fixtures';
 import { CatalogRepository } from './repository';
 
 const USER_C = 'a1b2c3d4-0000-4000-8000-00000000000c';
 const USER_D = 'a1b2c3d4-0000-4000-8000-00000000000d';
+const USER_E = 'a1b2c3d4-0000-4000-8000-00000000000e';
 const ADMIN = 'a1b2c3d4-0000-4000-8000-0000000000ad';
 
 // Deleting an account (T-84): own plants, overrides and imports go, the global catalogue stays.
@@ -54,6 +55,25 @@ describe('DELETE /api/catalog/account against DynamoDB Local', () => {
         }),
       )
     ).Items ?? [];
+
+  /** All items of the user, following pagination (`itemsOf` reads one page only). */
+  const allItemsOf = async (userId: string) => {
+    const items: Record<string, unknown>[] = [];
+    let startKey: Record<string, unknown> | undefined;
+    do {
+      const page = await db.client.send(
+        new QueryCommand({
+          TableName: db.tableName,
+          KeyConditionExpression: 'PK = :pk',
+          ExpressionAttributeValues: { ':pk': userPk(userId) },
+          ExclusiveStartKey: startKey,
+        }),
+      );
+      items.push(...(page.Items ?? []));
+      startKey = page.LastEvaluatedKey;
+    } while (startKey);
+    return items;
+  };
 
   beforeAll(async () => {
     db = await startCatalogTable();
@@ -114,6 +134,22 @@ describe('DELETE /api/catalog/account against DynamoDB Local', () => {
       await asAdmin('GET', '/admin/publications')
     ).json()) as PublicationQueueResponse;
     expect(queue.requests).toEqual([]);
+  });
+
+  it('deletes more items than one page of a query', async () => {
+    // About 8 KB per item: 150 items exceed the 1 MB of one query page and 25 parallel deletes.
+    const filler = 'x'.repeat(8_000);
+    for (let i = 0; i < 150; i++) {
+      await db.client.send(
+        new PutCommand({
+          TableName: db.tableName,
+          Item: { PK: userPk(USER_E), SK: overrideSk(String(i).padStart(3, '0')), filler },
+        }),
+      );
+    }
+
+    expect((await call(USER_E, 'DELETE', '/account')).status).toBe(204);
+    expect(await allItemsOf(USER_E)).toEqual([]);
   });
 
   it('answers 204 when there is nothing (more) to delete', async () => {
