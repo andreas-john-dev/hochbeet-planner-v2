@@ -70,7 +70,7 @@ Reihenfolge Catalog vor Garden ist beliebig gewählt; wichtig ist nur Cognito zu
 - **Contracts:** Schema `AssistantAccountRequestSchema` (`{ account: 'delete', language? }`) und
   Antwort (Anzahl gelöschter Vorlieben, Ereignisse und Kontingent-Tage); keine Typen von Hand.
 - **Garden-Service:** `DELETE /account` → `GardenRepository.deleteUserData(userId): Promise<number>`
-  (Query über `USER#<sub>`, Löschen in Blöcken mit `BatchWrite`, unverarbeitete Einträge erneut).
+  (Query über `USER#<sub>`, Löschen mit einzelnen `DeleteItem` in Blöcken von 25; die Service-Rollen haben dafür schon die Rechte).
   Log nur mit Anzahl.
 - **Catalog-Service:** dasselbe für die Catalog-Tabelle; Einträge unter `GLOBAL` bleiben.
 - **Agent:** Zweig für `{ account: 'delete' }` neben `memory`: `memory.forget(sub)` (falls
