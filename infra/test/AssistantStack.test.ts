@@ -292,9 +292,12 @@ describe('AssistantStack', () => {
   });
 
   it('keeps the runtime logs that AgentCore creates itself for 30 days', () => {
-    const [retention, ...others] = Object.values(template.findResources('Custom::LogRetention'));
-    expect(others).toEqual([]);
-    expect(retention?.Properties).toMatchObject({ RetentionInDays: 30 });
+    const retentions = Object.values(template.findResources('Custom::LogRetention')) as {
+      Properties: { RetentionInDays: number; LogGroupName: unknown };
+    }[];
+    expect(retentions).toHaveLength(1);
+    const [retention] = retentions;
+    expect(retention?.Properties.RetentionInDays).toBe(30);
     expect(JSON.stringify(retention?.Properties.LogGroupName)).toMatch(
       /\/aws\/bedrock-agentcore\/runtimes\/.*Runtime[0-9A-F]+.*AgentRuntimeId.*-DEFAULT/,
     );
