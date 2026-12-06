@@ -17,9 +17,11 @@ from .memory import AgentCoreMemoryStore, MemoryStore
 from .messages import Language, language_of, message
 from .prompt import (
     DEFAULT_VIEW,
+    AccountRequest,
     InvalidRequestError,
     MemoryRequest,
     View,
+    parse_account_request,
     parse_memory_request,
     parse_request,
 )
@@ -71,6 +73,12 @@ async def handle(
     # The runtime's authorizer checks the groups already; this is the second line of defence.
     if not caller.groups & settings.allowed_groups:
         return error(message(language, "not_enabled"), 403)
+    if isinstance(payload, dict) and "account" in payload:
+        try:
+            account_request = parse_account_request(payload)
+        except InvalidRequestError as invalid:
+            return error(str(invalid), 400)
+        return await account_response(account_request, caller, memory, quota)
     if isinstance(payload, dict) and "memory" in payload:
         try:
             memory_request = parse_memory_request(payload)
@@ -142,6 +150,29 @@ async def memory_response(
         return error(unavailable, 503)
     logger.info("forgot", extra={"userId": caller.user_id, "memories": records})
     return JSONResponse({"memories": records, "events": conversation})
+
+
+async def account_response(
+    request: AccountRequest, caller: Caller, memory: MemoryStore | None, quota: Quota
+) -> Response:
+    """
+    Deletes everything the assistant stores about the caller when the account is deleted
+    (T-84): memory (preferences and conversations) and the daily counters. Never about others;
+    does not count as a question.
+    """
+    try:
+        records, conversation = (
+            await asyncio.to_thread(memory.forget, caller.user_id) if memory else (0, 0)
+        )
+        days = await asyncio.to_thread(quota.clear, caller.user_id)
+    except Exception:
+        logger.exception("account deletion failed")
+        return error(message(request.language, "account_unavailable"), 503)
+    logger.info(
+        "account deleted",
+        extra={"userId": caller.user_id, "memories": records, "quotaDays": days},
+    )
+    return JSONResponse({"memories": records, "events": conversation, "quotaDays": days})
 
 
 def suggestion_text(result: SuggestionResult, language: Language = "de") -> str:

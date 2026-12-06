@@ -43,3 +43,13 @@ def test_counter_expires_two_days_later(table: Any) -> None:
     item = table.get_item(Key={"PK": "USER#u-1", "SK": "DAY#2026-10-09"})["Item"]
     assert item["count"] == 1
     assert item["expiresAt"] == 1791676800  # 2026-10-11T00:00:00Z
+
+
+def test_clear_deletes_only_the_users_counters(table: Any) -> None:
+    DailyQuota(table, limit=3, today=lambda: date(2026, 10, 9)).take("u-1")
+    DailyQuota(table, limit=3, today=lambda: date(2026, 10, 10)).take("u-1")
+    quota = DailyQuota(table, limit=3, today=lambda: date(2026, 10, 10))
+    quota.take("u-2")
+    assert quota.clear("u-1") == 2
+    assert [item["PK"] for item in table.scan()["Items"]] == ["USER#u-2"]
+    assert quota.clear("u-1") == 0

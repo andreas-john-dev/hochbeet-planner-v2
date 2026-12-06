@@ -5,6 +5,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Any, Protocol
 from zoneinfo import ZoneInfo
 
+from boto3.dynamodb.conditions import Key
 from botocore.exceptions import ClientError
 
 if TYPE_CHECKING:
@@ -21,6 +22,8 @@ class QuotaExceededError(Exception):
 
 class Quota(Protocol):
     def take(self, user_id: str) -> int: ...
+
+    def clear(self, user_id: str) -> int: ...
 
 
 def berlin_today() -> date:
@@ -61,3 +64,20 @@ class DailyQuota:
             raise
         used = int(str(result.get("Attributes", {}).get("count", self._limit)))
         return max(self._limit - used, 0)
+
+    def clear(self, user_id: str) -> int:
+        """Deletes all counters of the user (account deletion, T-84); returns how many."""
+        keys: list[dict[str, Any]] = []
+        query: dict[str, Any] = {
+            "KeyConditionExpression": Key("PK").eq(f"USER#{user_id}"),
+            "ProjectionExpression": "PK, SK",
+        }
+        while True:
+            page = self._table.query(**query)
+            keys.extend({"PK": item["PK"], "SK": item["SK"]} for item in page.get("Items", []))
+            if "LastEvaluatedKey" not in page:
+                break
+            query["ExclusiveStartKey"] = page["LastEvaluatedKey"]
+        for key in keys:
+            self._table.delete_item(Key=key)
+        return len(keys)

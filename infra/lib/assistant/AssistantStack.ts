@@ -248,9 +248,10 @@ export class AssistantStack extends Stack {
         resources: this.guardrail.resourceArns,
       }),
     );
+    // Counting questions; reading and deleting a user's counters when the account is deleted (T-84).
     this.runtime.addToRolePolicy(
       new iam.PolicyStatement({
-        actions: ['dynamodb:UpdateItem'],
+        actions: ['dynamodb:UpdateItem', 'dynamodb:Query', 'dynamodb:DeleteItem'],
         resources: [
           this.formatArn({ service: 'dynamodb', resource: 'table', resourceName: quotaTableName }),
         ],

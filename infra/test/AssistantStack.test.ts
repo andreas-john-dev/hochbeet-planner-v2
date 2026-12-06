@@ -18,6 +18,7 @@ function fakeAgentCode() {
   return dir;
 }
 
+const QUOTA_ACTIONS = ['dynamodb:UpdateItem', 'dynamodb:Query', 'dynamodb:DeleteItem'];
 describe('AssistantStack', () => {
   let template: Template;
   let nagViolations: string[];
@@ -162,7 +163,7 @@ describe('AssistantStack', () => {
               },
             ],
           }),
-          Match.objectLike({ Action: 'dynamodb:UpdateItem' }),
+          Match.objectLike({ Action: QUOTA_ACTIONS }),
         ]),
       },
     });
@@ -178,6 +179,16 @@ describe('AssistantStack', () => {
       'bedrock:ApplyGuardrail',
     ]);
     expect(actions.some((a) => a.startsWith('aws-marketplace:'))).toBe(false);
+  });
+
+  it('lets the runtime count, read and delete quota counters, nothing more', () => {
+    // Counting a question (UpdateItem) and deleting an account's counters (Query, DeleteItem, T-84).
+    const statements = Object.values(template.findResources('AWS::IAM::Policy')).flatMap((p) =>
+      (
+        p as { Properties: { PolicyDocument: { Statement: { Action: string | string[] }[] } } }
+      ).Properties.PolicyDocument.Statement.flatMap((st) => st.Action),
+    );
+    expect(statements.filter((a) => a.startsWith('dynamodb:'))).toEqual(QUOTA_ACTIONS);
   });
 
   it('puts a German guardrail against prompt attacks and off-topic questions in front', () => {

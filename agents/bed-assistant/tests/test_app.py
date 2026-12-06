@@ -16,6 +16,7 @@ from .helpers import token
 
 UNAVAILABLE = MESSAGES["de"]["unavailable"]
 MEMORY_UNAVAILABLE = MESSAGES["de"]["memory_unavailable"]
+ACCOUNT_UNAVAILABLE = MESSAGES["de"]["account_unavailable"]
 
 SETTINGS = Settings.from_env(
     {"MODEL_ID": "model", "QUOTA_TABLE": "quota", "DAILY_LIMIT": "20", "MAX_INPUT_CHARS": "50"}
@@ -26,12 +27,17 @@ class FakeQuota:
     def __init__(self, remaining: int | None = 19) -> None:
         self.remaining = remaining
         self.users: list[str] = []
+        self.cleared: list[str] = []
 
     def take(self, user_id: str) -> int:
         self.users.append(user_id)
         if self.remaining is None:
             raise QuotaExceededError
         return self.remaining
+
+    def clear(self, user_id: str) -> int:
+        self.cleared.append(user_id)
+        return 1
 
 
 class FakeResponder:
@@ -118,6 +124,8 @@ class FakeMemory:
 
     def forget(self, user_id: str) -> tuple[int, int]:
         self.calls.append(f"forget:{user_id}")
+        if self.fail:
+            raise RuntimeError("AgentCore down")
         return len(self.by_user.pop(user_id, [])), 4
 
 
@@ -328,3 +336,35 @@ async def test_memory_requests_need_the_group_a_known_action_and_a_memory() -> N
         response = await call({"memory": "list"}, headers(["admins"]), memory=memory)
         assert response.status_code == 503
         assert message(response) == MEMORY_UNAVAILABLE
+
+
+async def test_deleting_the_account_forgets_memory_and_quota_of_the_caller_only() -> None:
+    memory, quota = FakeMemory(), FakeQuota()
+    response = await call(
+        {"account": "delete"}, headers(["admins"], sub="u-2"), quota, memory=memory
+    )
+    assert response.status_code == 200
+    assert json_body(response) == {"memories": 1, "events": 4, "quotaDays": 1}
+    assert list(memory.by_user) == ["u-1"]
+    assert quota.cleared == ["u-2"]
+    # Deleting does not count as a question.
+    assert quota.users == []
+
+
+async def test_deleting_the_account_without_memory_clears_the_quota() -> None:
+    quota = FakeQuota()
+    response = await call({"account": "delete"}, headers(["admins"]), quota, memory=None)
+    assert response.status_code == 200
+    assert json_body(response) == {"memories": 0, "events": 0, "quotaDays": 1}
+    assert quota.cleared == ["u-1"]
+
+
+async def test_account_requests_need_the_group_and_a_known_action() -> None:
+    assert (await call({"account": "delete"}, {}, memory=FakeMemory())).status_code == 401
+    refused = await call({"account": "delete"}, headers(["x"]), memory=FakeMemory())
+    assert refused.status_code == 403
+    unknown = await call({"account": "keep"}, headers(["admins"]), memory=FakeMemory())
+    assert unknown.status_code == 400
+    failed = await call({"account": "delete"}, headers(["admins"]), memory=FakeMemory(fail=True))
+    assert failed.status_code == 503
+    assert message(failed) == ACCOUNT_UNAVAILABLE
