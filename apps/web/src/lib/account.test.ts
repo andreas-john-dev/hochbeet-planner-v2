@@ -22,12 +22,13 @@ function fakeApi(failOn?: string) {
 }
 
 describe('deleteAccountData', () => {
-  it('deletes catalog, garden and assistant data in this order', async () => {
+  // Garden first: if the user gives up after a failure, no planting points to a deleted plant.
+  it('deletes garden, catalog and assistant data in this order', async () => {
     const { api, calls } = fakeApi();
     await deleteAccountData(api, { assistant: true });
     expect(calls.map((c) => [c.method, c.path])).toEqual([
-      ['DELETE', '/api/catalog/account'],
       ['DELETE', '/api/garden/account'],
+      ['DELETE', '/api/catalog/account'],
       ['POST', ASSISTANT_PATH],
     ]);
     expect(calls[2]?.body).toMatchObject({ account: 'delete' });
@@ -37,12 +38,12 @@ describe('deleteAccountData', () => {
   it('skips the assistant for accounts without it', async () => {
     const { api, calls } = fakeApi();
     await deleteAccountData(api, { assistant: false });
-    expect(calls.map((c) => c.path)).toEqual(['/api/catalog/account', '/api/garden/account']);
+    expect(calls.map((c) => c.path)).toEqual(['/api/garden/account', '/api/catalog/account']);
   });
 
   it('stops at the first failure', async () => {
     const { api, calls } = fakeApi('/api/garden/account');
     await expect(deleteAccountData(api, { assistant: true })).rejects.toBeInstanceOf(ApiError);
-    expect(calls.map((c) => c.path)).toEqual(['/api/catalog/account', '/api/garden/account']);
+    expect(calls.map((c) => c.path)).toEqual(['/api/garden/account']);
   });
 });

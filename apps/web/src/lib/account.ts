@@ -8,7 +8,7 @@ import { useAuth } from './auth/context';
 import { currentLanguage } from './i18n';
 
 /**
- * Deletes the signed-in user's data in every service (T-84): catalog, garden and, for accounts
+ * Deletes the signed-in user's data in every service (T-84): garden, catalog and, for accounts
  * that can use it, the assistant's memory and quota. Stops at the first failure; every step is
  * idempotent, so the whole sequence can simply be repeated. The Cognito user is deleted
  * afterwards (`useDeleteAccount()`), never before the data, so no data is left without account.
@@ -17,8 +17,10 @@ export async function deleteAccountData(
   api: ApiFetch,
   { assistant }: { assistant: boolean },
 ): Promise<void> {
-  await api('/api/catalog/account', { method: 'DELETE' });
+  // Garden before catalog: if the user gives up after a failure, no planting is left pointing
+  // to a deleted own plant (such plantings would silently disappear from the beds).
   await api('/api/garden/account', { method: 'DELETE' });
+  await api('/api/catalog/account', { method: 'DELETE' });
   if (assistant) {
     const body: AssistantAccountRequest = { account: 'delete', language: currentLanguage() };
     await api(ASSISTANT_PATH, {

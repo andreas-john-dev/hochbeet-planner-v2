@@ -152,6 +152,32 @@ async def memory_response(
     return JSONResponse({"memories": records, "events": conversation})
 
 
+#: Rounds of `forget` when an account is deleted: one round reads at most 100 preferences and
+#: 2000 events (memory.py), so the agent repeats until a round finds nothing.
+ACCOUNT_FORGET_ROUNDS = 20
+
+
+class MemoryNotEmptyError(Exception):
+    """The memory still had data after ACCOUNT_FORGET_ROUNDS rounds."""
+
+
+async def forget_everything(memory: MemoryStore | None, user_id: str) -> tuple[int, int]:
+    """
+    Deletes all of the user's memory, not just one capped round; raises if it does not get
+    empty, so the app never deletes the account while preferences are left behind.
+    """
+    if memory is None:
+        return 0, 0
+    records = events = 0
+    for _ in range(ACCOUNT_FORGET_ROUNDS):
+        deleted_records, deleted_events = await asyncio.to_thread(memory.forget, user_id)
+        if deleted_records == 0 and deleted_events == 0:
+            return records, events
+        records += deleted_records
+        events += deleted_events
+    raise MemoryNotEmptyError
+
+
 async def account_response(
     request: AccountRequest, caller: Caller, memory: MemoryStore | None, quota: Quota
 ) -> Response:
@@ -161,9 +187,7 @@ async def account_response(
     does not count as a question.
     """
     try:
-        records, conversation = (
-            await asyncio.to_thread(memory.forget, caller.user_id) if memory else (0, 0)
-        )
+        records, conversation = await forget_everything(memory, caller.user_id)
         days = await asyncio.to_thread(quota.clear, caller.user_id)
     except Exception:
         logger.exception("account deletion failed")

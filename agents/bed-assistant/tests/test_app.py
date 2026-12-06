@@ -126,7 +126,10 @@ class FakeMemory:
         self.calls.append(f"forget:{user_id}")
         if self.fail:
             raise RuntimeError("AgentCore down")
-        return len(self.by_user.pop(user_id, [])), 4
+        # Like AgentCore: a second round finds nothing left.
+        if user_id not in self.by_user:
+            return 0, 0
+        return len(self.by_user.pop(user_id)), 4
 
 
 def headers(groups: list[str], sub: str = "u-1") -> dict[str, str]:
@@ -368,3 +371,40 @@ async def test_account_requests_need_the_group_and_a_known_action() -> None:
     failed = await call({"account": "delete"}, headers(["admins"]), memory=FakeMemory(fail=True))
     assert failed.status_code == 503
     assert message(failed) == ACCOUNT_UNAVAILABLE
+
+
+class CappedMemory(FakeMemory):
+    """Deletes at most `cap` preferences per call, like the record cap of AgentCore Memory."""
+
+    def __init__(self, records: int, cap: int = 100, stuck: bool = False) -> None:
+        super().__init__()
+        self.by_user["u-2"] = [{"id": f"m-{i}", "text": "x"} for i in range(records)]
+        self.cap = cap
+        self.stuck = stuck
+
+    def forget(self, user_id: str) -> tuple[int, int]:
+        self.calls.append(f"forget:{user_id}")
+        if self.stuck:
+            return 1, 0
+        mine = self.by_user.get(user_id, [])
+        deleted = mine[: self.cap]
+        self.by_user[user_id] = mine[self.cap :]
+        return len(deleted), 0
+
+
+async def test_deleting_the_account_forgets_more_preferences_than_one_round() -> None:
+    memory = CappedMemory(records=130)
+    response = await call({"account": "delete"}, headers(["admins"], sub="u-2"), memory=memory)
+    assert response.status_code == 200
+    assert json_body(response)["memories"] == 130
+    assert memory.by_user["u-2"] == []
+
+
+async def test_deleting_the_account_fails_when_memory_does_not_empty() -> None:
+    quota = FakeQuota()
+    memory = CappedMemory(records=1, stuck=True)
+    response = await call(
+        {"account": "delete"}, headers(["admins"], sub="u-2"), quota, memory=memory
+    )
+    assert response.status_code == 503
+    assert message(response) == ACCOUNT_UNAVAILABLE

@@ -51,19 +51,19 @@ verweist auf das Profil statt auf die Mail.
    angenommene Sorten anonym im Katalog bleiben, und verlangt die eigene E-Mail-Adresse
    (Vergleich ohne Groß-/Kleinschreibung und Leerzeichen am Rand). Erst dann ist „Endgültig
    löschen“ aktiv.
-2. Die App führt `deleteAccount()` aus:
-   1. `DELETE /api/catalog/account`
-   2. `DELETE /api/garden/account`
+2. Die App führt `deleteAccountData()` und danach `deleteAccount()` aus:
+   1. `DELETE /api/garden/account`
+   2. `DELETE /api/catalog/account`
    3. nur wenn `canUseAssistant(user, false)`: POST an den Assistenten mit `{ account: 'delete' }`
    4. Cognito `deleteUser()` über den Auth-Adapter
 3. Jeder Schritt ist idempotent (204 bzw. Erfolg auch ohne Daten). Schlägt ein Schritt fehl, hört
-   die App auf, zeigt die Meldung über `apiErrorMessage()` im Dialog und bietet „Erneut versuchen“;
-   ein neuer Versuch beginnt wieder bei Schritt 1.
+   die App auf und zeigt die Meldung im Dialog; „Endgültig löschen“ bleibt aktiv, ein neuer Versuch
+   beginnt wieder bei Schritt 1.
 4. Nach Erfolg: Query-Cache leeren, abmelden (Amplify `deleteUser` meldet lokal ab) und auf
    `/anmelden` mit Hinweis „Dein Konto wurde gelöscht.“ navigieren.
 5. Während des Löschens lässt sich der Dialog nicht schließen; der Knopf zeigt den Fortschritt.
 
-Reihenfolge Catalog vor Garden ist beliebig gewählt; wichtig ist nur Cognito zuletzt.
+Garden vor Catalog: Gibt der User nach einem Fehler auf, zeigt keine Pflanzung auf eine gelöschte eigene Sorte (solche Pflanzungen verschwänden sonst unsichtbar aus den Beeten). Entscheidend bleibt: Cognito zuletzt.
 
 ## Bausteine
 
