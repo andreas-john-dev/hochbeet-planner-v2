@@ -55,9 +55,11 @@ test('app pages have no horizontal scrollbar at 375 px', async ({ page }) => {
     USERS.admin.email,
   );
   await page.setViewportSize({ width: 375, height: 812 });
-  for (const { path, heading } of appPages.filter(
+  // Each path once: entries for states such as an open dialog (`setup`) add nothing here.
+  const pages = appPages.filter(
     (p) => (p.access === 'user' || p.access === 'admin') && !p.language,
-  )) {
+  );
+  for (const { path, heading } of [...new Map(pages.map((p) => [p.path, p])).values()]) {
     await open(page, path, heading);
     await expectNoHorizontalOverflow(page, path);
   }
