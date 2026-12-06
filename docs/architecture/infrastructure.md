@@ -38,6 +38,8 @@ Regeln für stateful Stacks: `RemovalPolicy.RETAIN`, Point-in-Time-Recovery, Ter
 
 Cognito verschickt Mails zunächst über den eingebauten Versand (etwa 50 Mails pro Tag). SES kann später folgen, ebenso der Google-Login als Identity Provider.
 
+Protokolle und Datenschutz (T-83): Die HTTP APIs schreiben Zugriffslogs mit Request-ID, Methode, Pfad, Status, Latenz und User-ID (`sub`), aber ohne IP-Adresse; alle Log-Gruppen behalten 30 Tage. CloudFront und der Web-Bucket schreiben keine Access-Logs. Ändert sich, was die App speichert oder wie lange (neue Logs, Dienste, Aufbewahrung), wird die Datenschutzerklärung (`/datenschutz`) im selben PR angepasst.
+
 ## SSM-Parameter
 
 Die Namen stehen zentral in `infra/lib/config/ssm.ts`; `<stage>` ist der Stage-Name aus `stages.ts`, also `prod`.

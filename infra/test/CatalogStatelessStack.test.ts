@@ -107,6 +107,14 @@ describe('CatalogStatelessStack', () => {
     ]);
   });
 
+  it('does not log client IP addresses', () => {
+    const stages = Object.values(template.findResources('AWS::ApiGatewayV2::Stage'));
+    expect(stages).not.toHaveLength(0);
+    for (const stage of stages) {
+      expect(JSON.stringify(stage)).not.toContain('sourceIp');
+    }
+  });
+
   it('logs access and throttles the default stage', () => {
     template.hasResourceProperties('AWS::ApiGatewayV2::Stage', {
       StageName: '$default',
