@@ -144,9 +144,9 @@ export class ServiceApiStack extends Stack {
     const stage = this.api.defaultStage?.node.defaultChild as apigw.CfnStage;
     stage.accessLogSettings = {
       destinationArn: accessLogs.logGroupArn,
+      // No client IP: the app stores no IP addresses (privacy policy, /datenschutz).
       format: JSON.stringify({
         requestId: '$context.requestId',
-        ip: '$context.identity.sourceIp',
         method: '$context.httpMethod',
         path: '$context.path',
         status: '$context.status',

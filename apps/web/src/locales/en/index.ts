@@ -7,6 +7,7 @@ import { common } from './common';
 import { editor } from './editor';
 import { guestImport } from './guestImport';
 import { layout } from './layout';
+import { legal } from './legal';
 import { profile } from './profile';
 import { sowings } from './sowings';
 
@@ -22,4 +23,5 @@ export const en: Resources = {
   catalog,
   admin,
   guestImport,
+  legal,
 };

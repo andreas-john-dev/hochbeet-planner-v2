@@ -29,6 +29,7 @@ export const auth: typeof de = {
     submitting: 'Signing up …',
     haveAccount: 'Already have an account?',
     signIn: 'Sign in',
+    privacy: 'How the app handles your data is explained in the <privacy>privacy policy</privacy>.',
   },
   confirm: {
     title: 'Confirm email',

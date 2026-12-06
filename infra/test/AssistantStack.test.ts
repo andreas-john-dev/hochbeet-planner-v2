@@ -291,6 +291,18 @@ describe('AssistantStack', () => {
     expect(document).toMatch(/logs:LogGeneratingResourceArns.*Runtime[0-9A-F]+.*AgentRuntimeArn/);
   });
 
+  it('keeps the runtime logs that AgentCore creates itself for 30 days', () => {
+    const retentions = Object.values(template.findResources('Custom::LogRetention')) as {
+      Properties: { RetentionInDays: number; LogGroupName: unknown };
+    }[];
+    expect(retentions).toHaveLength(1);
+    const [retention] = retentions;
+    expect(retention?.Properties.RetentionInDays).toBe(30);
+    expect(JSON.stringify(retention?.Properties.LogGroupName)).toMatch(
+      /\/aws\/bedrock-agentcore\/runtimes\/.*Runtime[0-9A-F]+.*AgentRuntimeId.*-DEFAULT/,
+    );
+  });
+
   it('publishes the gateway URL for the model comparison', () => {
     template.hasResourceProperties('AWS::SSM::Parameter', {
       Name: '/hochbeet/prod/assistant/gateway-url',

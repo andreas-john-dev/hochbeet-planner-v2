@@ -38,6 +38,8 @@ Regeln für stateful Stacks: `RemovalPolicy.RETAIN`, Point-in-Time-Recovery, Ter
 
 Cognito verschickt Mails zunächst über den eingebauten Versand (etwa 50 Mails pro Tag). SES kann später folgen, ebenso der Google-Login als Identity Provider.
 
+Protokolle und Datenschutz (T-83): Die HTTP APIs schreiben Zugriffslogs mit Request-ID, Methode, Pfad, Status, Latenz und User-ID (`sub`), aber ohne IP-Adresse; alle Log-Gruppen behalten 30 Tage. CloudFront und der Web-Bucket schreiben keine Access-Logs. Die Log-Gruppe `/aws/bedrock-agentcore/runtimes/<id>-DEFAULT` legt AgentCore selbst an; ihre 30 Tage setzt `LogRetention` im `AssistantStack`. Ändert sich, was die App speichert oder wie lange (neue Logs, Dienste, Aufbewahrung), wird die Datenschutzerklärung (`/datenschutz`) im selben PR angepasst.
+
 ## SSM-Parameter
 
 Die Namen stehen zentral in `infra/lib/config/ssm.ts`; `<stage>` ist der Stage-Name aus `stages.ts`, also `prod`.
@@ -85,4 +87,5 @@ cdk-nag (AwsSolutions) läuft als Policy-Validation-Plugin über die ganze App; 
 | `AwsSolutions-IAM4` (AWS-managed Policy) | Tool- und Interceptor-Lambda des Gateways (`AssistantStack`) | `AWSLambdaBasicExecutionRole` erlaubt nur das Schreiben der eigenen Logs; weitere AWS-Rechte brauchen die Funktionen nicht. |
 | `AwsSolutions-IAM5` | Rolle des AgentCore Gateways (`AssistantStack`) | Vom Gateway-Construct erzeugt: das Aufrufrecht auf Tool- und Interceptor-Lambda umfasst `<Funktion>:*` (Versionen und Aliase). Einzeln bestätigt. |
 | `AwsSolutions-IAM5` | Rolle der AgentCore Runtime (`AssistantStack`) | Das EU-Inference-Profil leitet auf dasselbe Modell in mehreren EU-Regionen, deshalb braucht die Modell-ARN eine Regions-Wildcard. Die übrigen Wildcards (eigene Logs, X-Ray-Segmente, Metriken mit Namespace-Bedingung, Workload Identity, Lesezugriff auf den CDK-Asset-Bucket für den Code-Zip) erzeugt das L2-Construct selbst. Jeder Fund ist einzeln bestätigt. |
+| `AwsSolutions-IAM4`, `-IAM5[Resource::*]` | `LogRetention`-Funktion im Assistant-Stack (T-83) | Von aws-cdk-lib erzeugt; setzt nur die Aufbewahrung der Runtime-Logs, die AgentCore selbst ohne Frist anlegt, und braucht dafür `logs:PutRetentionPolicy` auf vorab unbekannte Log-Gruppen. |
 | `AwsSolutions-L1`, `-IAM4`, `-IAM5` | Lambda von `BucketDeployment` | Von aws-cdk-lib erzeugt und verwaltet; Rolle und Runtime lassen sich nicht sinnvoll anpassen. Die IAM5-Funde sind einzeln bestätigt. |

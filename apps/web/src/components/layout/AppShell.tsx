@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { useView } from '@/lib/view';
 import { GuestBanner } from './GuestBanner';
 import { Logo } from './Logo';
+import { LegalLinks } from './LegalLinks';
 import { visibleNavItems } from './nav-items';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -40,7 +41,7 @@ export function AppShell() {
         data-screenshot="sidebar"
         data-collapsed={collapsed || undefined}
         className={cn(
-          'bg-sidebar sticky top-0 hidden h-dvh flex-col border-r md:flex',
+          'bg-sidebar sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r md:flex',
           collapsed ? 'items-center px-2 py-4' : 'p-4',
         )}
       >
@@ -94,6 +95,10 @@ export function AppShell() {
             <ToggleIcon aria-hidden />
             {!collapsed && toggleLabel}
           </Button>
+          <LegalLinks
+            variant={collapsed ? 'icons' : 'row'}
+            className={collapsed ? undefined : 'px-3 pt-2'}
+          />
         </div>
       </aside>
 
@@ -117,6 +122,8 @@ export function AppShell() {
           <div key={pathname} className="animate-enter">
             <Outlet />
           </div>
+          {/* Phones: the sidebar's legal links at the end of each page, above the bottom bar. */}
+          <LegalLinks className="mt-12 flex justify-center md:hidden" />
         </main>
       </div>
 

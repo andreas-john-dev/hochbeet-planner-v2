@@ -84,6 +84,7 @@ export class AssistantStack extends Stack {
   readonly tools: NodejsFunction;
   readonly interceptor: NodejsFunction;
   readonly guardrail: AssistantGuardrail;
+  private readonly runtimeLogRetention: logs.LogRetention;
   private readonly stageModel: string;
 
   constructor(scope: Construct, id: string, props: AssistantStackProps) {
@@ -301,6 +302,13 @@ export class AssistantStack extends Stack {
       description: 'MCP endpoint of the assistant tools',
     });
 
+    // AgentCore writes the agent's own logs (user ID, counts, errors; never questions or answers)
+    // to a log group it creates itself without retention. The privacy policy promises 30 days.
+    this.runtimeLogRetention = new logs.LogRetention(this, 'RuntimeLogRetention', {
+      logGroupName: `/aws/bedrock-agentcore/runtimes/${this.runtime.agentRuntimeId}-DEFAULT`,
+      retention: logs.RetentionDays.ONE_MONTH,
+    });
+
     this.acknowledgeNagFindings();
   }
 
@@ -355,5 +363,18 @@ export class AssistantStack extends Stack {
       ],
       'Read access to the CDK asset bucket for the agent code zip, granted by the code asset itself.',
     );
+    // The singleton function behind LogRetention, created by aws-cdk-lib at stack level.
+    const retentionFunction = this.node
+      .findAll()
+      .find((c) => c.node.id.startsWith('LogRetention') && c !== this.runtimeLogRetention);
+    if (!retentionFunction) throw new Error('LogRetention function not found');
+    const retentionReason =
+      'CDK-managed LogRetention function: it only sets the retention of log groups, which needs logs:PutRetentionPolicy on log groups not known in advance.';
+    for (const id of [
+      'AwsSolutions-IAM4[Policy::arn:<AWS::Partition>:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole]',
+      'AwsSolutions-IAM5[Resource::*]',
+    ]) {
+      Validations.of(retentionFunction).acknowledge({ id, reason: retentionReason });
+    }
   }
 }
