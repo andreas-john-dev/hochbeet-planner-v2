@@ -90,6 +90,14 @@ export function createApp({ store, logger, now, newId = () => ulid() }: AppDeps)
     return c.json(await importCatalog(store, c.get('user').id, request, newId));
   });
 
+  // Account deletion (T-84): the caller's own plants and overrides; 204 also when there is
+  // none, so the app can repeat it after a failed step. Published plants stay global.
+  app.delete('/account', async (c) => {
+    const items = await store.deleteUserData(c.get('user').id);
+    c.get('logger').info('account data deleted', { items });
+    return c.body(null, 204);
+  });
+
   // Admin area: members of the Cognito group `admins` only.
   app.use('/admin/*', async (c, next) => {
     if (!isAdmin(c.get('user'))) {
