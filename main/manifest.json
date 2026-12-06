@@ -1262,6 +1262,12 @@
     "navLabel": "Profil"
   },
   {
+    "id": "profil-konto-loeschen",
+    "path": "/profil",
+    "heading": "Profil",
+    "access": "user"
+  },
+  {
     "id": "profil-assistent",
     "path": "/profil",
     "heading": "Profil",
@@ -1362,6 +1368,13 @@
   },
   {
     "id": "en-profil",
+    "path": "/profil",
+    "heading": "Profile",
+    "access": "user",
+    "language": "en"
+  },
+  {
+    "id": "en-profil-konto-loeschen",
     "path": "/profil",
     "heading": "Profile",
     "access": "user",
