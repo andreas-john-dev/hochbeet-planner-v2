@@ -69,8 +69,8 @@ export const legal: typeof de = {
       logs: {
         title: 'Logs',
         body: [
-          'For troubleshooting and protection against abuse, the servers log requests to the app with time, path, result and your account ID, but without IP address and without the content of your questions. These logs are deleted after 30 days.',
-          'In addition, the security log of my AWS account (AWS CloudTrail) records sign-ins and sign-ups with IP address and account ID. This log is deleted automatically after 13 months at the latest.',
+          'The app’s servers log requests to the app, such as saving a bed, with time, path, result and your account ID. IP addresses and the content of your questions are not included. These logs serve troubleshooting and protection against abuse and are deleted after 30 days.',
+          'Signing in is different: Amazon Cognito records sign-up, sign-in and every renewal of the sign-in (about hourly while you use the app) in the security log of my AWS account (AWS CloudTrail), with IP address, browser identifier and account ID. This log is deleted automatically after 13 months at the latest.',
           'The legal basis is my legitimate interest in security and operation (Art. 6(1)(f) GDPR).',
         ],
       },
@@ -83,13 +83,14 @@ export const legal: typeof de = {
       deletion: {
         title: 'Retention and deletion',
         body: [
-          'Your account and garden data are kept as long as you have an account. To delete it, write to <mail>{{email}}</mail>; I will then delete it within one month. The data disappears from the database backups after 35 days at most, and from the logs after the periods stated above.',
+          'Your account and garden data are kept as long as you have an account. You can delete your account in your profile at any time; the app then immediately deletes your account, your garden data, own varieties and everything the bed assistant remembers. Varieties accepted into the shared catalogue stay there without any reference to you. The data disappears from the database backups after 35 days at most, and from the logs after the periods stated above.',
         ],
       },
       rights: {
         title: 'Your rights',
         body: [
-          'You have the right of access, rectification, erasure, restriction of processing, data portability and to object (Art. 15 to 18, 20 and 21 GDPR). Just write to <mail>{{email}}</mail>.',
+          'You have the right of access, rectification, erasure, restriction of processing and data portability (Art. 15 to 18 and 20 GDPR). Just write to <mail>{{email}}</mail>. The app makes no automated decisions within the meaning of Art. 22 GDPR.',
+          '<strong>Right to object:</strong> Hosting and logs are based on my legitimate interest. You can object to this at any time on grounds relating to your particular situation (Art. 21 GDPR); a message to <mail>{{email}}</mail> is enough.',
           'You can also lodge a complaint with a data protection authority, for example the one responsible for me: <authority>Bayerisches Landesamt für Datenschutzaufsicht</authority>, Promenade 18, 91522 Ansbach, Germany.',
         ],
       },

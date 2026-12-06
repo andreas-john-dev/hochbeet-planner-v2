@@ -6,8 +6,9 @@ import type {
   ListSowingsResponse,
 } from '@hochbeet/contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { ASSISTANT_PATH } from '@/lib/assistant';
 import { createMockFetch } from './fetch';
-import { MockStore } from './store';
+import { ASSISTANT_QUOTA_KEY, MOCK_FAILURES_KEY, MockStore } from './store';
 
 const auth = (email: string) => ({ Authorization: `Bearer mock-id-token.${email}` });
 const json = { 'Content-Type': 'application/json' };
@@ -47,6 +48,73 @@ describe('mock API', () => {
   beforeEach(() => {
     localStorage.clear();
     fetchFn = createMockFetch(new MockStore(localStorage));
+  });
+
+  it('deletes what the assistant stores about an enabled account', async () => {
+    const store = new MockStore(localStorage);
+    fetchFn = createMockFetch(store);
+    const admin = 'admin@example.com';
+    store.remember(admin, { id: 'm-1', text: 'Ich mag keinen Fenchel.' });
+    store.takeAssistantQuestion(admin, '2026-10-07', 20);
+    const ask = (email: string, body: unknown) =>
+      fetchFn(ASSISTANT_PATH, {
+        method: 'POST',
+        headers: { Authorization: `Bearer mock-id-token.${email}|admins`, ...json },
+        body: JSON.stringify(body),
+      });
+
+    const response = await ask(admin, { account: 'delete' });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ memories: 1, events: 0, quotaDays: 1 });
+    expect(store.readMemories(admin)).toEqual([]);
+    expect(localStorage.getItem(ASSISTANT_QUOTA_KEY)).toBe('{}');
+    const refused = await fetchFn(ASSISTANT_PATH, {
+      method: 'POST',
+      headers: { ...auth('test@example.com'), ...json },
+      body: JSON.stringify({ account: 'delete' }),
+    });
+    expect(refused.status).toBe(403);
+  });
+
+  it('forgets the import records of the deleted part of an account', async () => {
+    const store = new MockStore(localStorage);
+    fetchFn = createMockFetch(store);
+    const user = 'test@example.com';
+    const send = (method: string, path: string, body?: unknown) =>
+      fetchFn(path, {
+        method,
+        headers: { ...auth(user), ...json },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+    const importId = '01J9ZQ3W8D6V2K5M7N8P9R0XYZ';
+    expect(
+      (await send('POST', '/api/catalog/import', { importId, ownPlants: [], overrides: [] }))
+        .status,
+    ).toBe(200);
+    expect(
+      (await send('POST', '/api/garden/import', { importId, beds: [], plantings: [] })).status,
+    ).toBe(200);
+    expect(store.readImport(`${user}|garden|${importId}`)).toBeDefined();
+
+    expect((await send('DELETE', '/api/garden/account')).status).toBe(204);
+    expect(store.readImport(`${user}|garden|${importId}`)).toBeUndefined();
+    // The catalog's part goes with the catalog step only.
+    expect(store.readImport(`${user}|catalog|${importId}`)).toBeDefined();
+
+    expect((await send('DELETE', '/api/catalog/account')).status).toBe(204);
+    expect(store.readImport(`${user}|catalog|${importId}`)).toBeUndefined();
+  });
+
+  it('fails a request once when Playwright asks for it', async () => {
+    localStorage.setItem(MOCK_FAILURES_KEY, JSON.stringify(['DELETE /api/garden/account']));
+    const remove = () =>
+      fetchFn('/api/garden/account', { method: 'DELETE', headers: auth('test@example.com') });
+    const failed = await remove();
+    expect(failed.status).toBe(500);
+    expect(await failed.json()).toEqual({
+      message: 'Da ist etwas schiefgegangen. Bitte versuche es später erneut.',
+    });
+    expect((await remove()).status).toBe(204);
   });
 
   it('answers 401 without token, like the services', async () => {

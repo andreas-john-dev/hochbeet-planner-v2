@@ -3,6 +3,7 @@ import { SignOutButton } from '@/components/layout/AppShell';
 import { LanguageButtons } from '@/components/layout/LanguageToggle';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { AssistantMemoryCard } from '@/components/profile/AssistantMemoryCard';
+import { DeleteAccountCard } from '@/components/profile/DeleteAccountCard';
 import { GardenSettingsCard } from '@/components/profile/GardenSettingsCard';
 import { ViewCard } from '@/components/profile/ViewCard';
 import { Button } from '@/components/ui/button';
@@ -70,6 +71,7 @@ export function ProfilePage() {
         <ViewCard />
         <GardenSettingsCard />
         {canUseAssistant(user, guest) && <AssistantMemoryCard />}
+        {user && <DeleteAccountCard email={user.email} />}
       </div>
     </>
   );

@@ -34,6 +34,8 @@ import {
 
 /** Writes of an import running in parallel; plain item actions keep the IAM policy small. */
 const WRITE_CONCURRENCY = 25;
+/** Deletes running in parallel when an account is deleted; plain item actions as above. */
+const DELETE_CONCURRENCY = 25;
 
 /** State of a guest import: new id per imported id, and the response once it is done. */
 export const ImportRecordSchema = z.object({
@@ -328,6 +330,26 @@ export class CatalogRepository {
         ? { GSI1PK: PUBLICATION_PENDING, GSI1SK: `${item.requestedAt}#${item.id}` }
         : {};
     return { ...this.ownKey(userId, item.id), ...item, ...queue };
+  }
+
+  /**
+   * Deletes every item of the user (account deletion, T-84): own plants, overrides and import
+   * records. Global plants stay, including published ones: they have no link to the user.
+   * Returns how many items were deleted; 0 when there are none.
+   */
+  async deleteUserData(userId: string): Promise<number> {
+    const keys = (await this.queryPartition(userPk(userId))).map((item) => ({
+      PK: item.PK,
+      SK: item.SK,
+    }));
+    for (let i = 0; i < keys.length; i += DELETE_CONCURRENCY) {
+      await Promise.all(
+        keys
+          .slice(i, i + DELETE_CONCURRENCY)
+          .map((Key) => this.client.send(new DeleteCommand({ TableName: this.tableName, Key }))),
+      );
+    }
+    return keys.length;
   }
 
   private ownKey(userId: string, plantId: string) {

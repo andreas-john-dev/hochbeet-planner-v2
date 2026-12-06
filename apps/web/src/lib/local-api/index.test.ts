@@ -70,6 +70,33 @@ describe('createLocalFetch', () => {
     });
   });
 
+  it('deletes the garden or the own plants of the account, each on its own', async () => {
+    const bed = (await (await send('/api/garden/beds', 'POST', bedFields('Erstes'))).json()) as Bed;
+    await send(`/api/garden/beds/${bed.id}/plantings`, 'POST', plantingFields);
+    await send('/api/garden/sowings', 'POST', sowingFields);
+    await send('/api/garden/settings', 'PUT', { lastFrost: '04-20', view: 'EXPERT' });
+    await send('/api/catalog/plants', 'POST', ownFields);
+    await send(`/api/catalog/plants/${lettuce}/override`, 'PUT', { spacingInRowCm: 30 });
+
+    expect((await send('/api/garden/account', 'DELETE')).status).toBe(204);
+    expect(((await (await send('/api/garden/beds')).json()) as { beds: Bed[] }).beds).toEqual([]);
+    const sowings = (await (await send('/api/garden/sowings')).json()) as ListSowingsResponse;
+    expect(sowings.sowings).toEqual([]);
+    expect(await (await send('/api/garden/settings')).json()).toEqual({
+      lastFrost: '05-15',
+      view: 'SIMPLE',
+    });
+    // The catalogue is the catalog service's: still there.
+    expect((await plants()).filter((p) => p.source === 'OWN')).toHaveLength(1);
+
+    expect((await send('/api/catalog/account', 'DELETE')).status).toBe(204);
+    const after = await plants();
+    expect(after.filter((p) => p.source === 'OWN' || p.overridden)).toEqual([]);
+    // Repeating is fine.
+    expect((await send('/api/garden/account', 'DELETE')).status).toBe(204);
+    expect((await send('/api/catalog/account', 'DELETE')).status).toBe(204);
+  });
+
   it('keeps beds and plantings in localStorage, without a token', async () => {
     expect((await send('/api/garden/beds', 'POST', bedFields('Zweites'))).status).toBe(201);
     const bed = (await (await send('/api/garden/beds', 'POST', bedFields('Erstes'))).json()) as Bed;

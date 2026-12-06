@@ -17,9 +17,11 @@ from .memory import AgentCoreMemoryStore, MemoryStore
 from .messages import Language, language_of, message
 from .prompt import (
     DEFAULT_VIEW,
+    AccountRequest,
     InvalidRequestError,
     MemoryRequest,
     View,
+    parse_account_request,
     parse_memory_request,
     parse_request,
 )
@@ -71,6 +73,12 @@ async def handle(
     # The runtime's authorizer checks the groups already; this is the second line of defence.
     if not caller.groups & settings.allowed_groups:
         return error(message(language, "not_enabled"), 403)
+    if isinstance(payload, dict) and "account" in payload:
+        try:
+            account_request = parse_account_request(payload)
+        except InvalidRequestError as invalid:
+            return error(str(invalid), 400)
+        return await account_response(account_request, caller, memory, quota)
     if isinstance(payload, dict) and "memory" in payload:
         try:
             memory_request = parse_memory_request(payload)
@@ -142,6 +150,53 @@ async def memory_response(
         return error(unavailable, 503)
     logger.info("forgot", extra={"userId": caller.user_id, "memories": records})
     return JSONResponse({"memories": records, "events": conversation})
+
+
+#: Rounds of `forget` when an account is deleted: one round reads at most 100 preferences and
+#: 2000 events (memory.py), so the agent repeats until a round finds nothing.
+ACCOUNT_FORGET_ROUNDS = 20
+
+
+class MemoryNotEmptyError(Exception):
+    """The memory still had data after ACCOUNT_FORGET_ROUNDS rounds."""
+
+
+async def forget_everything(memory: MemoryStore | None, user_id: str) -> tuple[int, int]:
+    """
+    Deletes all of the user's memory, not just one capped round; raises if it does not get
+    empty, so the app never deletes the account while preferences are left behind.
+    """
+    if memory is None:
+        return 0, 0
+    records = events = 0
+    for _ in range(ACCOUNT_FORGET_ROUNDS):
+        deleted_records, deleted_events = await asyncio.to_thread(memory.forget, user_id)
+        if deleted_records == 0 and deleted_events == 0:
+            return records, events
+        records += deleted_records
+        events += deleted_events
+    raise MemoryNotEmptyError
+
+
+async def account_response(
+    request: AccountRequest, caller: Caller, memory: MemoryStore | None, quota: Quota
+) -> Response:
+    """
+    Deletes everything the assistant stores about the caller when the account is deleted
+    (T-84): memory (preferences and conversations) and the daily counters. Never about others;
+    does not count as a question.
+    """
+    try:
+        records, conversation = await forget_everything(memory, caller.user_id)
+        days = await asyncio.to_thread(quota.clear, caller.user_id)
+    except Exception:
+        logger.exception("account deletion failed")
+        return error(message(request.language, "account_unavailable"), 503)
+    logger.info(
+        "account deleted",
+        extra={"userId": caller.user_id, "memories": records, "quotaDays": days},
+    )
+    return JSONResponse({"memories": records, "events": conversation, "quotaDays": days})
 
 
 def suggestion_text(result: SuggestionResult, language: Language = "de") -> str:

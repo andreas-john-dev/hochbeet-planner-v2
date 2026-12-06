@@ -1,4 +1,6 @@
 import {
+  type AssistantAccountDeletedResponse,
+  AssistantAccountRequestSchema,
   ASSISTANT_BLOCKED_MESSAGES,
   ASSISTANT_GROUPS,
   type AssistantEvent,
@@ -143,6 +145,16 @@ export function assistantRoutes(store: MockStore, user: MockUser): Route[] {
       const refusals = REFUSALS[language];
       if (!user.groups.some((g) => (ASSISTANT_GROUPS as readonly string[]).includes(g))) {
         return errorText(refusals.notEnabled, 403);
+      }
+      // Account deletion (T-84): memory and quota of the caller, like the agent.
+      if (raw && typeof raw === 'object' && 'account' in raw) {
+        const account = await parseJson(request, AssistantAccountRequestSchema);
+        if (account.response) return account.response;
+        return json<AssistantAccountDeletedResponse>({
+          memories: store.forget(user.id),
+          events: 0,
+          quotaDays: store.clearAssistantQuota(user.id),
+        });
       }
       if (raw && typeof raw === 'object' && 'memory' in raw) {
         const memory = await parseJson(request, AssistantMemoryRequestSchema);

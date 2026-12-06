@@ -117,6 +117,24 @@ export const AssistantForgetResponseSchema = z.object({
 });
 export type AssistantForgetResponse = z.infer<typeof AssistantForgetResponseSchema>;
 
+/**
+ * Body of the request that deletes everything the assistant stores about the caller when the
+ * account is deleted (T-84): memory (preferences and conversations) and the daily counters.
+ * Same path as the questions; it does not count against the daily quota.
+ */
+export const AssistantAccountRequestSchema = z.object({
+  account: z.literal('delete'),
+  /** Language of the runtime's error messages; German without it. */
+  language: AssistantLanguageSchema.optional(),
+});
+export type AssistantAccountRequest = z.infer<typeof AssistantAccountRequestSchema>;
+
+/** Answer to `{ account: 'delete' }`: how much was deleted, including days of counters. */
+export const AssistantAccountDeletedResponseSchema = AssistantForgetResponseSchema.extend({
+  quotaDays: z.number().int().min(0),
+});
+export type AssistantAccountDeletedResponse = z.infer<typeof AssistantAccountDeletedResponseSchema>;
+
 /** Most suggestions one answer may carry. */
 export const MAX_SUGGESTIONS = 6;
 

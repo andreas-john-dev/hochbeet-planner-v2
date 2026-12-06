@@ -20,6 +20,18 @@ describe('mock auth adapter', () => {
     expect(await auth.getIdToken()).toBeNull();
   });
 
+  it('deletes the account and signs out', async () => {
+    const auth = createMockAuthAdapter();
+    await auth.signIn(MOCK_USERS.user.email, MOCK_USERS.user.password);
+    await auth.deleteAccount();
+    expect(await auth.getCurrentUser()).toBeNull();
+    await expect(
+      auth.signIn(MOCK_USERS.user.email, MOCK_USERS.user.password),
+    ).rejects.toMatchObject({ code: 'NotAuthorizedException' });
+    // Other accounts stay.
+    expect(await auth.signIn(MOCK_USERS.admin.email, MOCK_USERS.admin.password)).toBe('DONE');
+  });
+
   it('rejects a wrong password', async () => {
     await expect(
       createMockAuthAdapter().signIn(MOCK_USERS.user.email, 'falsch'),

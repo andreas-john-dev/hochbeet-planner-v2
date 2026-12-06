@@ -109,6 +109,7 @@ Schlüsselnamen und Index stehen in `services/catalog/src/table.ts` (`catalogTab
 | POST | `/catalog/admin/publications/{id}/reject` | Ablehnen mit Kommentar (Admin) |
 | POST/PUT | `/catalog/admin/plants[/{id}]` | Globale Sorten pflegen, mit `translations` (Admin) |
 | POST | `/catalog/import` | Eigene Sorten und Anpassungen aus dem Gastmodus übernehmen |
+| DELETE | `/catalog/account` | Eigene Sorten, Anpassungen und Importe des Users löschen (Konto löschen) |
 
 ### Umsetzung (`services/catalog`)
 
@@ -144,6 +145,7 @@ Schlüsselnamen und Index stehen in `services/catalog/src/table.ts` (`catalogTab
   - Erneutes Anfragen während `PENDING` ändert nichts. Für veröffentlichte Sorten gibt es 409.
   - Nachbarn müssen global sein, sonst 400. Ein alter Ablehnungskommentar wird entfernt.
   - Archivieren nimmt die Sorte aus der Warteschlange.
+- **Konto löschen** (`DELETE /catalog/account`, T-84): löscht alle Einträge unter `USER#<sub>` (eigene Sorten, auch archivierte und veröffentlichte, Anpassungen, Importe) mit einzelnen `DeleteItem`, 25 parallel, und antwortet immer 204. Offene Anfragen verschwinden damit aus der Warteschlange. Angenommene Sorten bleiben als globale Sorte ohne Bezug zum User; Pflanzungen anderer User funktionieren weiter.
 - **Admin** (`/catalog/admin/*`, nur Gruppe `admins`, sonst 403):
   - `GET publications` liefert die Warteschlange über `GSI1`, älteste zuerst.
   - `approve` schreibt in einer Transaktion die globale Sorte mit derselben ID (plus Korrekturen) und setzt die eigene Sorte auf `PUBLISHED` (bedingt auf `PENDING`, sonst 409). Pflanzungen, die die ID verwenden, funktionieren ohne Migration weiter.

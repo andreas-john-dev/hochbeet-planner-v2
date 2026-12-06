@@ -39,6 +39,7 @@ export type GardenStore = Pick<
   | 'listSowings'
   | 'putSowing'
   | 'deleteSowing'
+  | 'deleteUserData'
 >;
 
 export interface AppDeps {
@@ -184,6 +185,14 @@ export function createApp({ store, logger, newId = () => ulid() }: AppDeps) {
   app.post('/import', async (c) => {
     const request = await parseBody(c, ImportGardenRequestSchema);
     return c.json(await importGarden(store, c.get('user').id, request, newId));
+  });
+
+  // Account deletion (T-84): all of the caller's garden data; 204 also when there is none,
+  // so the app can simply repeat it after a failed step.
+  app.delete('/account', async (c) => {
+    const items = await store.deleteUserData(c.get('user').id);
+    c.get('logger').info('account data deleted', { items });
+    return c.body(null, 204);
   });
 
   return app;

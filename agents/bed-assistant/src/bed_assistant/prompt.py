@@ -190,3 +190,20 @@ def parse_memory_request(payload: object) -> MemoryRequest:
         raise InvalidRequestError(
             message(language_of(payload), "unknown_memory_request")
         ) from error
+
+
+class AccountRequest(BaseModel):
+    """Mirrors AssistantAccountRequestSchema: delete everything about the caller (T-84)."""
+
+    account: Literal["delete"]
+    #: Language of the refusals and errors.
+    language: Language = DEFAULT_LANGUAGE
+
+
+def parse_account_request(payload: object) -> AccountRequest:
+    try:
+        return AccountRequest.model_validate(payload)
+    except ValidationError as error:
+        raise InvalidRequestError(
+            message(language_of(payload), "unknown_account_request")
+        ) from error

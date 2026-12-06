@@ -71,8 +71,8 @@ export const legal = {
       logs: {
         title: 'Protokolle',
         body: [
-          'Für Fehlersuche und Schutz vor Missbrauch protokollieren die Server Anfragen an die App mit Zeitpunkt, Pfad, Ergebnis und deiner Konto-ID, aber ohne IP-Adresse und ohne den Inhalt deiner Fragen. Diese Protokolle werden nach 30 Tagen gelöscht.',
-          'Anmeldungen und Registrierungen hält zusätzlich das Sicherheitsprotokoll meines AWS-Kontos (AWS CloudTrail) mit IP-Adresse und Konto-ID fest. Dieses Protokoll wird spätestens nach 13 Monaten automatisch gelöscht.',
+          'Die Server der App protokollieren Anfragen an die App, etwa das Speichern eines Beets, mit Zeitpunkt, Pfad, Ergebnis und deiner Konto-ID. IP-Adressen und der Inhalt deiner Fragen landen dort nicht. Diese Protokolle dienen der Fehlersuche und dem Schutz vor Missbrauch und werden nach 30 Tagen gelöscht.',
+          'Anders bei der Anmeldung: Amazon Cognito hält Registrierung, Anmeldung und jede Verlängerung der Anmeldung (etwa stündlich, solange du die App nutzt) im Sicherheitsprotokoll meines AWS-Kontos (AWS CloudTrail) fest, und zwar mit IP-Adresse, Browser-Kennung und Konto-ID. Dieses Protokoll wird spätestens nach 13 Monaten automatisch gelöscht.',
           'Rechtsgrundlage ist mein berechtigtes Interesse an Sicherheit und Betrieb (Art. 6 Abs. 1 lit. f DSGVO).',
         ],
       },
@@ -85,13 +85,14 @@ export const legal = {
       deletion: {
         title: 'Speicherdauer und Löschung',
         body: [
-          'Konto und Gartendaten bleiben gespeichert, solange du dein Konto hast. Zum Löschen schreib an <mail>{{email}}</mail>; ich lösche dann innerhalb eines Monats. Aus den Sicherungen der Datenbank verschwinden die Daten nach höchstens 35 Tagen, aus den Protokollen nach den oben genannten Fristen.',
+          'Konto und Gartendaten bleiben gespeichert, solange du dein Konto hast. Im Profil kannst du dein Konto jederzeit löschen; die App löscht dann sofort dein Konto, deine Gartendaten, eigenen Sorten und alles, was sich der Beet-Assistent gemerkt hat. Sorten, die in den gemeinsamen Katalog übernommen wurden, bleiben dort ohne Hinweis auf dich. Aus den Sicherungen der Datenbank verschwinden die Daten nach höchstens 35 Tagen, aus den Protokollen nach den oben genannten Fristen.',
         ],
       },
       rights: {
         title: 'Deine Rechte',
         body: [
-          'Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 18, 20 und 21 DSGVO). Schreib dafür an <mail>{{email}}</mail>.',
+          'Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit (Art. 15 bis 18 und 20 DSGVO). Schreib dafür an <mail>{{email}}</mail>. Automatisierte Entscheidungen im Sinne von Art. 22 DSGVO trifft die App nicht.',
+          '<strong>Widerspruch:</strong> Hosting und Protokolle stützen sich auf mein berechtigtes Interesse. Dem kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO); eine Nachricht an <mail>{{email}}</mail> genügt.',
           'Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, etwa bei der für mich zuständigen: <authority>Bayerisches Landesamt für Datenschutzaufsicht</authority>, Promenade 18, 91522 Ansbach.',
         ],
       },

@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { openDeleteAccountDialog } from './account-helpers';
 import { askAssistant, requestSuggestions, showRememberedPreferences } from './assistant-helpers';
 import {
   EXAMPLE_BED_ID,
@@ -169,6 +170,13 @@ export const appPages: readonly AppPage[] = [
   },
   { id: 'profil', path: '/profil', heading: 'Profil', access: 'user', navLabel: 'Profil' },
   {
+    id: 'profil-konto-loeschen',
+    path: '/profil',
+    heading: 'Profil',
+    access: 'user',
+    setup: openDeleteAccountDialog,
+  },
+  {
     // Admins may use the assistant: the profile lists what it remembers about them.
     id: 'profil-assistent',
     path: '/profil',
@@ -223,6 +231,14 @@ export const appPages: readonly AppPage[] = [
     language: 'en',
   },
   { id: 'en-profil', path: '/profil', heading: 'Profile', access: 'user', language: 'en' },
+  {
+    id: 'en-profil-konto-loeschen',
+    path: '/profil',
+    heading: 'Profile',
+    access: 'user',
+    language: 'en',
+    setup: openDeleteAccountDialog,
+  },
   {
     id: 'en-beete',
     path: '/beete',

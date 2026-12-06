@@ -14,7 +14,11 @@ import { AuthHeading } from './AuthLayout';
 import { TryWithoutAccount } from './TryWithoutAccount';
 import { parseSignInSearch } from './search';
 
-const notices = { bestaetigt: 'signIn.confirmed', passwort: 'signIn.passwordChanged' } as const;
+const notices = {
+  bestaetigt: 'signIn.confirmed',
+  passwort: 'signIn.passwordChanged',
+  geloescht: 'signIn.accountDeleted',
+} as const;
 
 export function SignInPage() {
   const { redirect, hinweis, email } = parseSignInSearch(useSearch({ strict: false }));

@@ -9,6 +9,11 @@ const IMPORTS_KEY = 'hochbeet-mock-imports';
 export const ASSISTANT_QUOTA_KEY = 'hochbeet-mock-assistant';
 /** Preferences the mock assistant remembers per user; Playwright seeds it. */
 export const ASSISTANT_MEMORY_KEY = 'hochbeet-mock-assistant-memory';
+/**
+ * Requests that fail once with 500, as `"<METHOD> <path>"`; Playwright sets it to test error
+ * handling, because the mock API answers inside the browser where `page.route()` cannot.
+ */
+export const MOCK_FAILURES_KEY = 'hochbeet-mock-failures';
 
 /**
  * Mock API data per user plus the global catalogue shared by all users (the start catalogue
@@ -74,6 +79,36 @@ export class MockStore {
     all[userId] = { day, count: used + 1 };
     this.storage.setItem(ASSISTANT_QUOTA_KEY, JSON.stringify(all));
     return limit - used - 1;
+  }
+
+  /** Forgets the import records of `userId` for one service (account deletion). */
+  deleteImports(userId: string, service: 'garden' | 'catalog') {
+    const raw = this.storage.getItem(IMPORTS_KEY);
+    const all = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+    const prefix = `${userId}|${service}|`;
+    const kept = Object.entries(all).filter(([key]) => !key.startsWith(prefix));
+    this.storage.setItem(IMPORTS_KEY, JSON.stringify(Object.fromEntries(kept)));
+  }
+
+  /** Deletes the daily counter of `userId` (account deletion); returns how many days. */
+  clearAssistantQuota(userId: string): number {
+    const raw = this.storage.getItem(ASSISTANT_QUOTA_KEY);
+    const all = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+    if (!(userId in all)) return 0;
+    const { [userId]: _deleted, ...rest } = all;
+    this.storage.setItem(ASSISTANT_QUOTA_KEY, JSON.stringify(rest));
+    return 1;
+  }
+
+  /** True (once) if `MOCK_FAILURES_KEY` lists this request; the entry is used up. */
+  takeFailure(method: string, path: string): boolean {
+    const raw = this.storage.getItem(MOCK_FAILURES_KEY);
+    const failures = raw ? (JSON.parse(raw) as string[]) : [];
+    const index = failures.indexOf(`${method} ${path}`);
+    if (index < 0) return false;
+    failures.splice(index, 1);
+    this.storage.setItem(MOCK_FAILURES_KEY, JSON.stringify(failures));
+    return true;
   }
 
   /** What the mock assistant remembers about `userId`, newest first. */

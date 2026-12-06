@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { localizeIssues, localizeMessage } from './messages';
 import {
   ApprovePublicationRequestSchema,
+  AssistantAccountDeletedResponseSchema,
+  AssistantAccountRequestSchema,
   AssistantEventSchema,
   AssistantForgetResponseSchema,
   AssistantMemoriesResponseSchema,
@@ -241,6 +243,19 @@ describe('assistant contracts', () => {
       );
     expect(message('   ')).toBe('Bitte schreib eine Frage an den Assistenten.');
     expect(message('x'.repeat(2001))).toMatch(/höchstens 2000 Zeichen/);
+  });
+
+  it('deletes everything the assistant stores about an account', () => {
+    expect(AssistantAccountRequestSchema.parse({ account: 'delete', language: 'en' })).toEqual({
+      account: 'delete',
+      language: 'en',
+    });
+    expect(AssistantAccountRequestSchema.safeParse({ account: 'keep' }).success).toBe(false);
+    const deleted = { memories: 2, events: 5, quotaDays: 1 };
+    expect(AssistantAccountDeletedResponseSchema.parse(deleted)).toEqual(deleted);
+    expect(
+      AssistantAccountDeletedResponseSchema.safeParse({ ...deleted, quotaDays: -1 }).success,
+    ).toBe(false);
   });
 
   it('lists or forgets the remembered preferences', () => {

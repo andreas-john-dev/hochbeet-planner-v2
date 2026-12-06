@@ -27,6 +27,7 @@ export type CatalogStore = Pick<
   | 'listPendingPublications'
   | 'approvePublication'
   | 'rejectPublication'
+  | 'deleteUserData'
 >;
 
 const NEIGHBOR_LISTS = ['goodNeighbors', 'badNeighbors'] as const;

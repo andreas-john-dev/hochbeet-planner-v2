@@ -45,4 +45,16 @@ export const profile: typeof de = {
     confirmText:
       'This deletes all remembered preferences and the stored conversations. This cannot be undone.',
   },
+  deleteAccount: {
+    title: 'Delete account',
+    description:
+      'Deletes your account with all beds, seedlings, own varieties, settings and everything the bed assistant remembers. This cannot be undone.',
+    open: 'Delete account',
+    confirmTitle: 'Delete your account for good?',
+    confirmText:
+      'This deletes your account, all beds, seedlings, own varieties, settings and everything the bed assistant remembers. Varieties accepted into the shared catalogue stay there, without any reference to you.',
+    emailLabel: 'Enter your email address to confirm',
+    confirm: 'Delete for good',
+    deleting: 'Deleting …',
+  },
 };

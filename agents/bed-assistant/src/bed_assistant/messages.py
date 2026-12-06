@@ -49,6 +49,10 @@ MESSAGES: dict[Language, dict[str, str]] = {
         "bed_required": "Für Pflanzvorschläge brauche ich ein Beet.",
         "too_long": ("Deine Frage ist zu lang. Bitte fasse dich kürzer (höchstens {max} Zeichen)."),
         "unknown_memory_request": "Unbekannte Anfrage an das Gedächtnis.",
+        "account_unavailable": (
+            "Dein Konto lässt sich gerade nicht vollständig löschen. Versuch es gleich noch einmal."
+        ),
+        "unknown_account_request": "Unbekannte Anfrage zum Konto.",
         "no_suggestion": "Ich habe gerade keinen passenden Vorschlag für dieses Beet.",
         "suggestion_count": "{count} Vorschläge für dein Beet.",
         "warnings_left": "Die Regel-Engine meldet noch:",
@@ -71,6 +75,10 @@ MESSAGES: dict[Language, dict[str, str]] = {
         "bed_required": "I need a bed for planting suggestions.",
         "too_long": "Your question is too long. Please keep it shorter (at most {max} characters).",
         "unknown_memory_request": "Unknown request to the memory.",
+        "account_unavailable": (
+            "Your account cannot be fully deleted right now. Please try again in a moment."
+        ),
+        "unknown_account_request": "Unknown request about the account.",
         "no_suggestion": "I have no suitable suggestion for this bed right now.",
         "suggestion_count": "{count} suggestions for your bed.",
         "warnings_left": "The rule engine still reports:",

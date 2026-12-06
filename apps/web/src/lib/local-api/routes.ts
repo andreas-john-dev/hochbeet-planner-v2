@@ -30,6 +30,8 @@ export interface LocalApiOptions {
   /** The global catalogue the user's adjustments and own plants build on. */
   globals: () => readonly Plant[] | Promise<readonly Plant[]>;
   newId?: () => string;
+  /** Called after a part of the account was deleted; the mock forgets its import records. */
+  onAccountDeleted?: (service: 'garden' | 'catalog') => void;
 }
 
 const byName = (a: Bed, b: Bed) => a.name.localeCompare(b.name, 'de') || a.id.localeCompare(b.id);
@@ -88,7 +90,12 @@ export const listed = ({ archived: _archived, ...plant }: OwnPlant): CatalogPlan
  * data: same routes, contract schemas and error format as the services. Used for guests and,
  * per test user, by the mock API of the dev server.
  */
-export function localRoutes({ repo, globals, newId = () => ulid() }: LocalApiOptions): Route[] {
+export function localRoutes({
+  repo,
+  globals,
+  newId = () => ulid(),
+  onAccountDeleted,
+}: LocalApiOptions): Route[] {
   const saveOwn = (garden: LocalGarden, plant: OwnPlant) => {
     repo.write({
       ...garden,
@@ -187,6 +194,26 @@ export function localRoutes({ repo, globals, newId = () => ulid() }: LocalApiOpt
       const garden = repo.read();
       const { [plant.id]: _removed, ...overrides } = garden.overrides ?? {};
       repo.write({ ...garden, overrides });
+      return noContent();
+    }),
+
+    // Account deletion (T-84), like the services: each deletes only its own part; 204 always.
+    route('DELETE', '/api/catalog/account', () => {
+      repo.write({ ...repo.read(), ownPlants: [], overrides: {} });
+      onAccountDeleted?.('catalog');
+      return noContent();
+    }),
+
+    route('DELETE', '/api/garden/account', () => {
+      const {
+        beds: _beds,
+        plantings: _plantings,
+        sowings: _sowings,
+        settings: _settings,
+        ...rest
+      } = repo.read();
+      repo.write({ ...rest, beds: [], plantings: [] });
+      onAccountDeleted?.('garden');
       return noContent();
     }),
 
