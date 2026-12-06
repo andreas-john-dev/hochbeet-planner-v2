@@ -46,6 +46,17 @@ test.describe('legal pages', () => {
     await expect(main).toContainText('Die Seitenaufrufe selbst werden nicht protokolliert.');
   });
 
+  test('privacy policy separates the two logs and highlights the right to object', async ({
+    page,
+  }) => {
+    await open(page, '/datenschutz', 'Datenschutzerklärung');
+    const main = page.getByRole('main');
+    // App requests without IP address; only the sign-in log of AWS has it.
+    await expect(main).toContainText('IP-Adressen und der Inhalt deiner Fragen landen dort nicht.');
+    await expect(main).toContainText('Anders bei der Anmeldung');
+    await expect(main.locator('strong', { hasText: 'Widerspruch' })).toBeVisible();
+  });
+
   test('privacy policy explains deleting the account in the profile', async ({ page }) => {
     await open(page, '/datenschutz', 'Datenschutzerklärung');
     const main = page.getByRole('main');
