@@ -70,7 +70,7 @@ export const legal: typeof de = {
         title: 'Logs',
         body: [
           'For troubleshooting and protection against abuse, the servers log requests to the app with time, path, result and your account ID, but without IP address and without the content of your questions. These logs are deleted after 30 days.',
-          'In addition, the security log of my AWS account (AWS CloudTrail) records sign-ins and sign-ups with IP address and account ID.',
+          'In addition, the security log of my AWS account (AWS CloudTrail) records sign-ins and sign-ups with IP address and account ID. This log is deleted automatically after 13 months at the latest.',
           'The legal basis is my legitimate interest in security and operation (Art. 6(1)(f) GDPR).',
         ],
       },

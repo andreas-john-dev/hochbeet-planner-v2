@@ -72,7 +72,7 @@ export const legal = {
         title: 'Protokolle',
         body: [
           'Für Fehlersuche und Schutz vor Missbrauch protokollieren die Server Anfragen an die App mit Zeitpunkt, Pfad, Ergebnis und deiner Konto-ID, aber ohne IP-Adresse und ohne den Inhalt deiner Fragen. Diese Protokolle werden nach 30 Tagen gelöscht.',
-          'Anmeldungen und Registrierungen hält zusätzlich das Sicherheitsprotokoll meines AWS-Kontos (AWS CloudTrail) mit IP-Adresse und Konto-ID fest.',
+          'Anmeldungen und Registrierungen hält zusätzlich das Sicherheitsprotokoll meines AWS-Kontos (AWS CloudTrail) mit IP-Adresse und Konto-ID fest. Dieses Protokoll wird spätestens nach 13 Monaten automatisch gelöscht.',
           'Rechtsgrundlage ist mein berechtigtes Interesse an Sicherheit und Betrieb (Art. 6 Abs. 1 lit. f DSGVO).',
         ],
       },
