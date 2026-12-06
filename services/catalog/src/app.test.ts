@@ -30,6 +30,7 @@ function setup(overrides: Partial<CatalogStore & CatalogImportStore> = {}) {
     getImport: vi.fn(() => Promise.resolve(undefined)),
     putImport: vi.fn(() => Promise.resolve()),
     putImported: vi.fn(() => Promise.resolve()),
+    deleteUserData: vi.fn(() => Promise.resolve(0)),
     ...overrides,
   };
   return { app: createApp({ store: repository, logger }), repository, lines };
