@@ -163,6 +163,12 @@ Umsetzung (Stand T-35):
   - `index.html` verlinkt alle drei Dateien.
   - Vite kopiert `public/` in den Build, der Deploy legt die Dateien neben `index.html` (no-cache). Pfade mit Dateiendung gehen nicht durch den SPA-Rewrite.
   - `app-icons.spec.ts` prüft Links und Auslieferung.
+- **Linkvorschau (T-82):**
+  - `index.html` trägt `description`, Open-Graph-Tags (`og:type`, `og:site_name`, `og:title`, `og:description`, `og:url`, `og:image` mit Typ, Größe und Alt-Text, `og:locale` `de_DE` mit `en_GB` als Alternative) und `twitter:card` (`summary_large_image`). Die Tags stehen statisch und auf Deutsch wie `lang="de"`, weil Crawler wie der von LinkedIn kein JavaScript ausführen.
+  - `og:url` und `og:image` brauchen absolute URLs. Sie stehen fest mit der Domain von `prod` in `index.html`: Es gibt nur diese Stage, der Build bleibt damit stageunabhängig (die übrige Konfiguration kommt erst zur Laufzeit über `config.json`, die Crawler nicht lesen), und Dev-Server und Playwright brauchen keine Build-Variable. Der Smoke-Test prüft nach jedem Deploy, dass beide URLs zur deployten Domain passen; kommt eine Stage mit anderer Domain dazu, schlägt er dort fehl, und die Domain muss beim Vite-Build eingesetzt werden.
+  - Das Vorschaubild `public/og-image.png` (1200 × 630, unter 300 KB) zeigt Logo, Name und Claim neben einem Sommerbeet im Editor. `pnpm --filter e2e og-image` erzeugt es neu (eigene Playwright-Konfiguration `playwright.og-image.config.ts`, Gastmodus mit Mock-API, Schrift Inter aus der App); exakt wie in der CI mit `pnpm --filter e2e test:docker -c playwright.og-image.config.ts`.
+  - Auslieferung wie bei den App-Icons: Vite kopiert die Datei in den Build, Pfade mit Dateiendung gehen nicht durch den SPA-Rewrite; Infra bleibt unverändert.
+  - `link-preview.spec.ts` prüft die Tags ohne JavaScript sowie Status, Typ, Größe und Abmessungen des Bilds. Nach einer Änderung von Bild oder Texten die Vorschau nach dem Deploy mit dem LinkedIn Post Inspector prüfen; er aktualisiert auch den Cache von LinkedIn.
 
 ## Mehrsprachigkeit
 
