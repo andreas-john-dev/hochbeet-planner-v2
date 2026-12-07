@@ -11,7 +11,8 @@
     "smoke": "playwright test -c playwright.smoke.config.ts",
     "test:docker": "./scripts/playwright-docker.sh",
     "lighthouse": "playwright test -c playwright.lighthouse.config.ts",
-    "icons": "node scripts/app-icons.mjs"
+    "icons": "node scripts/app-icons.mjs",
+    "og-image": "playwright test -c playwright.og-image.config.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.10.2",

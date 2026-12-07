@@ -107,6 +107,9 @@ export const PLANTS = {
   kohlrabi: '01M49THV007TNRTCQDEDDW9N6D', // Kohlrabi, raised 4–6 weeks
   tomato: '01M49THV00QS1SEJEM64991JH5', // Tomate, raised 7–13 weeks, frost sensitive
   pepper: '01M49THV00C3EM81MSEDXQCJ8S', // Paprika, raised 7–9 weeks, frost sensitive
+  basil: '01M49THV0081S9TVW6N7P7AW3Q', // Basilikum, good neighbour of tomatoes
+  carrot: '01M49THV0022SSWEDY081PHP6T', // Möhre, good neighbour of onions
+  onion: '01M49THV006G34Z07ZJ8N4X0KS', // Zwiebel
 } as const;
 
 /** An own plant as the catalogue lists it; `extra` sets e.g. `publication` or `requestedAt`. */

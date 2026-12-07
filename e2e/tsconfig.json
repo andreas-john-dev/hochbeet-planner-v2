@@ -3,5 +3,5 @@
   "compilerOptions": {
     "lib": ["ES2023", "DOM"]
   },
-  "include": ["tests", "screenshots", "smoke", "lighthouse", "*.ts"]
+  "include": ["tests", "screenshots", "smoke", "lighthouse", "og-image", "*.ts"]
 }

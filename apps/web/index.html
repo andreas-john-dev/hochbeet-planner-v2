@@ -6,6 +6,34 @@
     <meta name="theme-color" content="#f8f8f4" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#121814" media="(prefers-color-scheme: dark)" />
     <title>Hochbeet-Planer</title>
+    <meta
+      name="description"
+      content="Hochbeete im Browser planen, Woche für Woche: mit Warnungen zu Pflanzabstand, Nachbarschaft, Starkzehrern und Fruchtfolge. Auch ohne Konto, auf Deutsch und Englisch."
+    />
+    <!--
+      Link preview (T-82). Crawlers don't run JavaScript, so the tags are static and in German
+      like lang="de". Absolute URLs of the only stage, prod (infra/lib/config/stages.ts); the
+      smoke tests check them after each deploy. og-image.png: `pnpm --filter e2e og-image`.
+    -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Hochbeet-Planer" />
+    <meta property="og:title" content="Hochbeet-Planer" />
+    <meta
+      property="og:description"
+      content="Hochbeete Woche für Woche planen, mit Warnungen zu Abstand, Nachbarn, Starkzehrern und Fruchtfolge."
+    />
+    <meta property="og:url" content="https://hochbeet.andi-john-dev.de/" />
+    <meta property="og:image" content="https://hochbeet.andi-john-dev.de/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Logo und Name des Hochbeet-Planers neben einem Hochbeet im Editor mit Tomaten, Basilikum, Kopfsalat, Möhren und Zwiebeln."
+    />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:locale:alternate" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
     <!-- App icons (T-79), generated from favicon.svg with `pnpm --filter e2e icons`. -->
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
