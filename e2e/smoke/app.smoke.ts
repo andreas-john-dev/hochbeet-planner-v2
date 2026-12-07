@@ -82,3 +82,24 @@ test('garden API is routed through CloudFront and rejects requests without a val
   });
   expect(withBadToken.status()).toBe(401);
 });
+
+test('link preview points to this deployment and its image is served', async ({
+  browser,
+  baseURL,
+}) => {
+  // The absolute URLs in index.html are fixed to prod's domain (T-82); a stage with another
+  // domain needs them set at build time instead. Crawlers don't run JavaScript.
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/');
+  const origin = new URL(baseURL ?? '').origin;
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', `${origin}/`);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    `${origin}/og-image.png`,
+  );
+  const image = await page.request.get('/og-image.png');
+  expect(image.status()).toBe(200);
+  expect(image.headers()['content-type']).toContain('image/png');
+  await context.close();
+});
