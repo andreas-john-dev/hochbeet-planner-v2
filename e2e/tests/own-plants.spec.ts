@@ -176,8 +176,11 @@ test('keeps sowing details of an own plant and changes them', async ({ page }) =
   await page.getByRole('button', { name: 'Speichern' }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Ochsenherz' })).toBeVisible();
-  await expect(values).toContainText('Vorkultur oder Direktsaat');
-  await expect(values).toContainText('Direktsaat KW 18–22 (Ende April bis Ende Mai)');
+  // Raised indoors or sown directly: the calendar shows both windows.
+  await expect(calendar.locator('[data-row="presow"]')).toContainText('KW 10–14');
+  await expect(calendar.locator('[data-row="direct"]')).toContainText(
+    'KW 18–22 (Ende April bis Ende Mai)',
+  );
   await page.reload();
-  await expect(values).toContainText('Direktsaat KW 18–22');
+  await expect(calendar.locator('[data-row="direct"]')).toContainText('KW 18–22');
 });
