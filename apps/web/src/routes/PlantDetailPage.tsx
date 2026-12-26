@@ -59,10 +59,7 @@ function PlantDetailSkeleton() {
       <span className="sr-only">{t('detail.loading')}</span>
       <div className="flex items-center gap-4">
         <Skeleton className="size-16 rounded-full" />
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-8 w-48" />
-          <Skeleton className="h-4 w-32" />
-        </div>
+        <Skeleton className="h-8 w-48" />
       </div>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }, (_, i) => (
@@ -100,8 +97,8 @@ function PlantDetails({
       <div
         key={key}
         className={cn(
-          'flex flex-col gap-0.5 rounded-lg border px-3 py-2',
-          isChanged && 'border-amber-400 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/40',
+          'flex flex-col gap-0.5 rounded-lg px-3 py-2',
+          isChanged && 'bg-amber-50 dark:bg-amber-950/40',
         )}
         data-changed={isChanged || undefined}
       >
@@ -122,16 +119,11 @@ function PlantDetails({
     <article className="flex flex-col gap-6">
       <header className="flex flex-wrap items-center gap-4">
         <PlantIcon plant={plant} size={64} decorative />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
             {plantName(plant, language)}
           </h1>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-muted-foreground text-sm">
-              {t(`category.${plant.category}`)} · {familyName(plant, language)}
-            </span>
-            <SourceBadge plant={plant} />
-          </div>
+          <SourceBadge plant={plant} />
         </div>
         {plant.source === 'GLOBAL' && (
           <div className="flex basis-full flex-wrap gap-2 sm:basis-auto">
@@ -177,7 +169,8 @@ function PlantDetails({
         <h2 id="plant-values" className="text-lg font-semibold">
           {t('detail.values')}
         </h2>
-        <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Pulled out by the padding of the values, so their text lines up with the heading. */}
+        <dl className="-mx-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {row(
             'category',
             t('detail.category'),
@@ -220,23 +213,25 @@ function PlantDetails({
             plant.frostSensitive ? t('detail.yes') : t('detail.no'),
             global && (global.frostSensitive ? t('detail.yes') : t('detail.no')),
           )}
-          {row(
-            'sowing',
-            t('detail.sowing'),
-            plant.sowing ? (
-              <ul className="flex flex-col gap-0.5">
-                {sowingLines(plant.sowing, language).map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            ) : (
-              t('detail.noDetails')
-            ),
-            global &&
-              (global.sowing
-                ? sowingLines(global.sowing, language).join(', ')
-                : t('detail.noDetailsStandard')),
-          )}
+          {/* The sowing calendar below shows the sowing details; here only an adjustment. */}
+          {changed.has('sowing') &&
+            row(
+              'sowing',
+              t('detail.sowing'),
+              plant.sowing ? (
+                <ul className="flex flex-col gap-0.5">
+                  {sowingLines(plant.sowing, language).map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              ) : (
+                t('detail.noDetails')
+              ),
+              global &&
+                (global.sowing
+                  ? sowingLines(global.sowing, language).join(', ')
+                  : t('detail.noDetailsStandard')),
+            )}
           {row(
             'color',
             t('detail.color'),
@@ -246,7 +241,7 @@ function PlantDetails({
                 className="size-4 rounded-sm border"
                 style={{ backgroundColor: plant.color }}
               />
-              {plant.color}
+              <span className="sr-only">{plant.color}</span>
             </span>,
             global?.color,
           )}

@@ -2,7 +2,6 @@ import type { beds as de } from '../de/beds';
 
 export const beds: typeof de = {
   title: 'My beds',
-  description: 'Plan your raised beds week by week.',
   sowingPlan: 'Seedling plan',
   create: 'Create bed',
   createFirst: 'Create your first bed',
@@ -14,12 +13,6 @@ export const beds: typeof de = {
   },
   card: {
     size: '{{width}} × {{depth}} cm',
-    rowsH: 'Rows parallel to the width',
-    rowsV: 'Rows parallel to the depth',
-    noPlantings: 'No plantings yet',
-    activePlantings_one: '{{count}} planting this week',
-    activePlantings_other: '{{count}} plantings this week',
-    noWarnings: 'No warnings this season',
     warnings_one: '{{count}} warning this season',
     warnings_other: '{{count}} warnings this season',
     edit: 'Edit bed “{{name}}”',

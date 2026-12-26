@@ -45,7 +45,7 @@ export function SuggestionList({
       aria-labelledby={headingId}
       ref={section}
       // Keeps its height; the chat around it scrolls when the panel is too short.
-      className="bg-muted/40 flex shrink-0 flex-col gap-2 rounded-lg border p-2"
+      className="flex shrink-0 flex-col gap-2"
     >
       <h3 id={headingId} className="text-sm font-semibold">
         {t('suggestions.title')}
@@ -53,12 +53,12 @@ export function SuggestionList({
       {items.length === 0 ? (
         <p className="text-muted-foreground text-sm">{t('suggestions.none')}</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col divide-y">
           {items.map((item) => (
             <li
               key={item.index}
               data-testid={`suggestion-item-${String(item.index)}`}
-              className="bg-card flex flex-col gap-1 rounded-md border p-2 text-sm"
+              className="flex flex-col gap-1 py-2 text-sm"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">

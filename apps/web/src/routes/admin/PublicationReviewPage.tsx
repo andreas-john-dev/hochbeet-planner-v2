@@ -90,7 +90,7 @@ function Review({
         <div className="flex flex-col gap-0.5">
           <p className="text-xl font-semibold">{plant.name}</p>
           <p className="text-muted-foreground text-sm">
-            {t(`catalog:category.${plant.category}`)} · {plant.family}
+            {t(`catalog:category.${plant.category}`)}, {plant.family}
             {requestedAt &&
               t('review.requestedOn', { date: format(parseISO(requestedAt), 'PPP', { locale }) })}
           </p>

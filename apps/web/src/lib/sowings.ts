@@ -115,7 +115,7 @@ const count = (n: number | undefined) =>
   n === undefined ? '–' : n < 0 ? `−${String(-n)}` : String(n);
 
 /**
- * The stock in one line: „lebend 18 · verplant 12 · frei 6“ for seedlings, the sown (or
+ * The stock in one line: „18 lebend, 12 verplant, 6 frei“ for seedlings, the sown (or
  * planned) amount before germination, with what is already planned into beds.
  */
 export function stockText(sowing: SowingBatch, stock: Stock, language: Language): string {
@@ -145,10 +145,9 @@ export function germinationText(sowing: SowingBatch, language: Language): string
     : undefined;
 }
 
-/** „KW 11 · 9. – 15. März 2026“ or "Week 11 · 9 – 15 March 2026". */
+/** „KW 11 (9. – 15. März 2026)“ or "Week 11 (9 – 15 March 2026)". */
 export function weekText(date: string, language: Language): string {
-  const { week, range } = formatWeek(date, language);
-  return `${week} · ${range}`;
+  return formatWeek(date, language).label;
 }
 
 /** Plants that can be raised indoors first, then the others; each by name in `language`. */

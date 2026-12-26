@@ -65,7 +65,7 @@ export function CatalogPage() {
 
   return (
     <>
-      <PageHeader title={t('title')} description={t('description')}>
+      <PageHeader title={t('title')}>
         <Button asChild className="h-11 md:h-10">
           <Link to="/katalog/neu">
             <Plus aria-hidden />
@@ -155,11 +155,21 @@ export function CatalogPage() {
         </div>
       ) : (
         <>
-          <p className="text-muted-foreground mt-4 mb-2 text-sm" aria-live="polite">
+          {/* The number of matches is only read out; the list itself shows the result. */}
+          <p className="sr-only" aria-live="polite">
             {plants.isPending ? '' : t('list.count', { count: shown.length })}
           </p>
-          {plants.isPending && <SkeletonList label={t('loading')} count={9} />}
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" aria-label={t('list.plants')}>
+          {plants.isPending && (
+            <SkeletonList
+              label={t('loading')}
+              count={9}
+              className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-3"
+            />
+          )}
+          <ul
+            className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-3"
+            aria-label={t('list.plants')}
+          >
             {shown.map((plant) => (
               <li key={plant.id}>
                 <Link
@@ -174,7 +184,7 @@ export function CatalogPage() {
                       <SourceBadge plant={plant} />
                     </span>
                     <span className="text-muted-foreground truncate text-xs">
-                      {familyName(plant, language)} · {t(`feeder.${plant.feeder}`)}
+                      {familyName(plant, language)}, {t(`feeder.${plant.feeder}`)}
                     </span>
                   </span>
                 </Link>

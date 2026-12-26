@@ -3,7 +3,7 @@ import { type Finding, isActiveInWeek, type Severity } from '@hochbeet/garden-ru
 import { CircleCheck, Info, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { findingsSummary, formatPeriod } from '@/lib/editor/warnings';
+import { formatPeriod } from '@/lib/editor/warnings';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/lib/i18n';
 
@@ -41,14 +41,14 @@ export function FindingsList({
 
   return (
     <section aria-labelledby={headingId} className="flex min-h-0 flex-col gap-1">
-      <div className="flex flex-wrap items-baseline gap-x-2">
-        <h2 id={headingId} className="text-sm font-semibold">
-          {t(simple ? 'findings.titleSimple' : 'findings.title')}
-        </h2>
-        <p className="text-muted-foreground text-xs" data-testid="findings-summary">
-          {findingsSummary(findings, language)}
+      <h2 id={headingId} className="text-sm font-semibold">
+        {t(simple ? 'findings.titleSimple' : 'findings.title')}
+      </h2>
+      {findings.length === 0 && (
+        <p className="text-muted-foreground text-sm" data-testid="findings-none">
+          {t('findings.none')}
         </p>
-      </div>
+      )}
       {findings.length > 0 && (
         <ul className="-mx-1 max-h-40 overflow-y-auto px-1" aria-label={t('findings.list')}>
           {findings.map((finding) => {

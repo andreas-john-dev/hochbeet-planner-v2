@@ -42,7 +42,7 @@ test('raises tomatoes from sowing to the end and deletes the batch', async ({ pa
   });
   // A Wednesday becomes its Monday; tomatoes go out 13 weeks later, but not before the frost.
   await expect(dialog.getByLabel('Aussaatwoche')).toHaveValue('2026-02-02');
-  await expect(dialog).toContainText('KW 6 · 2. – 8. Februar 2026');
+  await expect(dialog).toContainText('KW 6 (2. – 8. Februar 2026)');
   await expect(dialog.getByLabel('Geplantes Auspflanzen')).toHaveValue('2026-05-18');
   await expect(dialog).toContainText(
     'Aussaat plus 13 Wochen Vorkultur, frostempfindlich: nicht vor dem 15. Mai.',
@@ -51,14 +51,14 @@ test('raises tomatoes from sowing to the end and deletes the batch', async ({ pa
   await expect(dialog).toBeHidden();
 
   const tomato = card(page, 'Tomate');
-  await expect(tomato).toContainText('KW 6 · 2. – 8. Februar 2026');
+  await expect(tomato).toContainText('KW 6 (2. – 8. Februar 2026)');
   await expect(tomato).toContainText('Fensterbank');
-  await expect(tomato).toContainText('Auspflanzen geplant: KW 21 · 18. – 24. Mai 2026');
+  await expect(tomato).toContainText('Auspflanzen geplant: KW 21 (18. – 24. Mai 2026)');
   await expect(tomato.getByTestId('stock')).toHaveText('24 gesät');
 
   // Germinated: the stock starts at the sown amount and is then corrected.
   await tomato.getByRole('button', { name: 'Weiter: Gekeimt' }).click();
-  await expect(tomato.getByTestId('stock')).toHaveText('lebend 24 · verplant 0 · frei 24');
+  await expect(tomato.getByTestId('stock')).toHaveText('24 lebend, 0 verplant, 24 frei');
   await expect(tomato).toContainText('24 von 24 gekeimt');
   const fewer = tomato.getByRole('button', { name: 'Bestand verringern' });
   await fewer.click();
@@ -66,7 +66,7 @@ test('raises tomatoes from sowing to the end and deletes the batch', async ({ pa
   await fewer.click();
   await expect(tomato).toContainText('22 von 24 gekeimt');
   await tomato.getByRole('button', { name: 'Bestand erhöhen' }).click();
-  await expect(tomato.getByTestId('stock')).toHaveText('lebend 23 · verplant 0 · frei 23');
+  await expect(tomato.getByTestId('stock')).toHaveText('23 lebend, 0 verplant, 23 frei');
 
   await tomato.getByRole('button', { name: 'Weiter: Pikiert' }).click();
   await expect(tomato.getByRole('button', { name: 'Weiter: Abhärten' })).toBeVisible();
@@ -75,7 +75,7 @@ test('raises tomatoes from sowing to the end and deletes the batch', async ({ pa
   await tomato.getByRole('button', { name: 'Abschließen' }).click();
   await expect(page.getByText('Gerade läuft keine Anzucht.')).toBeVisible();
   await showing(page, 'Abgeschlossen');
-  await expect(tomato.getByTestId('stock')).toHaveText('lebend 0 · verplant 0 · frei 0');
+  await expect(tomato.getByTestId('stock')).toHaveText('0 lebend, 0 verplant, 0 frei');
   await expect(tomato.getByRole('button', { name: 'Abschließen' })).toHaveCount(0);
 
   await tomato.getByRole('button', { name: 'Tomate löschen' }).click();
@@ -95,7 +95,7 @@ test('counts seedlings planned into beds and names them before deleting', async 
   // bed holds 3 plants.
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Aufgaben', '2026']);
   const lettuce = card(page, 'Kopfsalat');
-  await expect(lettuce.getByTestId('stock')).toHaveText('lebend 18 · verplant 3 · frei 15');
+  await expect(lettuce.getByTestId('stock')).toHaveText('18 lebend, 3 verplant, 15 frei');
   await expect(card(page, 'Kohlrabi').getByTestId('stock')).toHaveText('12 gesät');
 
   await lettuce.getByRole('button', { name: 'Kopfsalat bearbeiten' }).click();
@@ -104,7 +104,7 @@ test('counts seedlings planned into beds and names them before deleting', async 
   await dialog.getByLabel('Bestand').fill('20');
   await dialog.getByRole('button', { name: 'Speichern' }).click();
   await expect(dialog).toBeHidden();
-  await expect(lettuce.getByTestId('stock')).toHaveText('lebend 20 · verplant 3 · frei 17');
+  await expect(lettuce.getByTestId('stock')).toHaveText('20 lebend, 3 verplant, 17 frei');
 
   await lettuce.getByRole('button', { name: 'Kopfsalat löschen' }).click();
   const confirm = page.getByRole('alertdialog', { name: 'Anzucht „Kopfsalat“ löschen?' });
@@ -135,6 +135,6 @@ test('a guest raises kohlrabi and finds the batch after a reload', async ({ page
 
   await page.reload();
   const kohlrabi = card(page, 'Kohlrabi');
-  await expect(kohlrabi).toContainText('KW 41 · 5. – 11. Oktober 2026');
+  await expect(kohlrabi).toContainText('KW 41 (5. – 11. Oktober 2026)');
   await expect(kohlrabi.getByTestId('stock')).toHaveText('12 gesät');
 });

@@ -143,7 +143,6 @@ export function PlantFormFields({
             list={ids.families}
             value={form.family}
             error={errors.family}
-            hint={t('form.familyHint')}
             onChange={(event) => {
               update({ family: event.target.value });
             }}

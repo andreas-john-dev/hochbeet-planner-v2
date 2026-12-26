@@ -1,5 +1,4 @@
-import { formatWeek } from '@hochbeet/garden-rules';
-import { CalendarDays, ListChecks, Plus, Sprout } from 'lucide-react';
+import { ListChecks, Plus, Sprout } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BedCard } from '@/components/beds/BedCard';
@@ -11,13 +10,10 @@ import { SowingPlanDialog } from '@/components/sowings/SowingPlanDialog';
 import { WeeklyTasksCard } from '@/components/sowings/WeeklyTasksCard';
 import { Button } from '@/components/ui/button';
 import { useBeds } from '@/lib/garden';
-import { useLanguage } from '@/lib/i18n';
 
 export function BedsPage() {
   const { t } = useTranslation('beds');
   const [today] = useState(() => new Date());
-  const { language } = useLanguage();
-  const { range, week } = formatWeek(today, language);
   const beds = useBeds();
   const [creating, setCreating] = useState(false);
   const [planning, setPlanning] = useState(false);
@@ -27,13 +23,8 @@ export function BedsPage() {
 
   return (
     <>
-      <PageHeader title={t('title')} description={t('description')}>
+      <PageHeader title={t('title')}>
         <div className="flex flex-wrap items-center gap-3">
-          <p className="bg-card flex w-fit items-center gap-2 rounded-full border px-3 py-1.5 text-sm">
-            <CalendarDays className="text-primary size-4" aria-hidden />
-            <span className="font-medium">{range}</span>
-            <span className="text-muted-foreground text-xs">{week}</span>
-          </p>
           {beds.data && beds.data.length > 0 && (
             <>
               <Button

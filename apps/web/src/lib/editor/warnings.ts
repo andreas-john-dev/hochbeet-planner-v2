@@ -113,15 +113,3 @@ export function formatPeriod(period: Interval, language: Language): string {
     ? t('week.single', { week: weekName(start), year: lastYear })
     : t('week.range', { start: weekName(start), end: weekName(last), year: lastYear });
 }
-
-/** "2 Warnungen · 1 Hinweis · 3 × gute Nachbarn", leaving out what does not occur. */
-export function findingsSummary(findings: readonly Finding[], language: Language): string {
-  const t = i18n.getFixedT(language, 'editor');
-  const of = (s: Severity) => findings.filter((f) => f.severity === s).length;
-  const parts = [
-    of('WARNING') > 0 && t('findings.warnings', { count: of('WARNING') }),
-    of('HINT') > 0 && t('findings.hints', { count: of('HINT') }),
-    of('POSITIVE') > 0 && t('findings.positive', { count: of('POSITIVE') }),
-  ].filter(Boolean);
-  return parts.length > 0 ? parts.join(' · ') : t('findings.none');
-}

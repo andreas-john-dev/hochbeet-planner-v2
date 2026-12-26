@@ -11,7 +11,6 @@ export const auth = {
   passwordHint: 'Mindestens 8 Zeichen mit Groß- und Kleinbuchstaben, Ziffer und Sonderzeichen.',
   signIn: {
     title: 'Anmelden',
-    description: 'Willkommen zurück im Hochbeet-Planer.',
     forgotPassword: 'Passwort vergessen?',
     submit: 'Anmelden',
     submitting: 'Anmelden …',
@@ -23,7 +22,6 @@ export const auth = {
   },
   signUp: {
     title: 'Registrieren',
-    description: 'Lege ein Konto an, um deine Beete zu planen.',
     submit: 'Registrieren',
     submitting: 'Registrieren …',
     haveAccount: 'Schon ein Konto?',

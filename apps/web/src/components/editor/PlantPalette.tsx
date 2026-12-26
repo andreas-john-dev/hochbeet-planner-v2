@@ -300,7 +300,6 @@ export function PlantPalette({
       ) : (
         <p className="text-muted-foreground text-sm">{t('palette.noMatch')}</p>
       )}
-      {!sheet && <p className="text-muted-foreground text-xs">{t('palette.help')}</p>}
     </aside>
   );
 }

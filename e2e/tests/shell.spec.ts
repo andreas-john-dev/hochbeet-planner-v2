@@ -8,7 +8,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await signInAs(page, 'admin');
     await page.emulateMedia({ colorScheme });
     await open(page, '/beete', 'Meine Beete');
-    await expect(page.getByText('5. – 11. Oktober 2026')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Erstes Beet anlegen' })).toBeVisible();
     await expect(page).toHaveScreenshot(`shell-${colorScheme}.png`);
   });
 }

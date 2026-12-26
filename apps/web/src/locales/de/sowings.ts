@@ -1,7 +1,6 @@
 /** Raising page: batches, their dialogs, the sowing plan and the tasks of the week. */
 export const sowings = {
   title: 'Anzucht',
-  description: 'Was du vorziehst, von der Saat bis ins Beet, mit dem Bestand an Jungpflanzen.',
   plan: 'Anzuchtplan',
   create: 'Neue Anzucht',
   createFirst: 'Erste Anzucht anlegen',
@@ -30,8 +29,8 @@ export const sowings = {
   stock: {
     planned: '{{count}} geplant',
     sown: '{{count}} gesät',
-    seedsAllocated: '{{seeds}} · verplant {{planned}}',
-    seedlings: 'lebend {{alive}} · verplant {{planned}} · frei {{free}}',
+    seedsAllocated: '{{seeds}}, {{planned}} verplant',
+    seedlings: '{{alive}} lebend, {{planned}} verplant, {{free}} frei',
     germinated: '{{alive}} von {{sown}} gekeimt',
   },
   origin: 'Aus der Anzucht vom {{range}}, {{planted}} von {{stock}}',
@@ -106,7 +105,7 @@ export const sowings = {
     submit_other: '{{count}} Chargen anlegen',
     rowName: '{{plant}}, {{week}}',
     chooseRow: '{{name}} anlegen',
-    sowing: 'Aussaat {{week}} · {{range}}',
+    sowing: 'Aussaat {{week}} ({{range}})',
     transplant: 'Auspflanzen ab {{week}} in {{beds}}',
     tooLate: 'Zu spät zum Vorziehen – Jungpflanzen kaufen?',
     countLabel: 'Mit Reserve: {{name}}',

@@ -41,7 +41,7 @@ function SignUpForm() {
 
   return (
     <>
-      <AuthHeading title={t('signUp.title')} description={t('signUp.description')} />
+      <AuthHeading title={t('signUp.title')} />
       <form onSubmit={(e) => void onSubmit(e)} noValidate className="flex flex-col gap-4">
         {error && <FormMessage tone="error">{error}</FormMessage>}
         <FormField

@@ -39,7 +39,7 @@ test('potato next to tomato warns while dragging, and saving still works', async
   await open(page, `/beete/${BED_ID}`, 'Hochbeet Süd');
   const tomato = page.getByTestId(`planting-${TOMATO_ID}`);
   await expect(tomato).not.toHaveAttribute('data-status', /.+/);
-  await expect(page.getByTestId('findings-summary')).toHaveText('Keine Warnungen');
+  await expect(page.getByTestId('findings-none')).toHaveText('Keine Warnungen');
 
   const palette = page.getByRole('complementary', { name: 'Pflanzen hinzufügen' });
   await palette.getByRole('searchbox', { name: 'Sorte suchen' }).fill('Kartoffel');
@@ -191,7 +191,7 @@ test.describe('frost hint', () => {
     await seedGarden(page, frostGarden({ lastFrost: '04-20' }));
     await open(page, `/beete/${BED_ID}`, 'Hochbeet Süd');
     // Planted on 27 April, after the user's last frost on 20 April: nothing to report.
-    await expect(page.getByTestId('findings-summary')).toHaveText('Keine Warnungen');
+    await expect(page.getByTestId('findings-none')).toHaveText('Keine Warnungen');
     await expect(frostHints(page)).toHaveCount(0);
   });
 });

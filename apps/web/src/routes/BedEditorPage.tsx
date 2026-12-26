@@ -597,7 +597,10 @@ function announcements(t: EditorT, language: Language): Announcements {
   };
 }
 
-/** The line under the bed: what the user can do right now, read out by screen readers. */
+/**
+ * The line under the bed: what the user can do right now, read out by screen readers. Mouse
+ * users get no idle hint; wheel zoom, drag and click work as expected.
+ */
 function hint(
   t: EditorT,
   {
@@ -624,7 +627,7 @@ function hint(
     return isDesktop ? t('placement.keyboardHint', { what }) : t('placement.touchHint', { what });
   }
   if (selected && isDesktop) return t('placement.selectedHint', { plant: selected });
-  return isDesktop ? t('placement.desktopHint') : t('placement.touchIdleHint');
+  return isDesktop ? '' : t('placement.touchIdleHint');
 }
 
 /** Client coordinates where a pointer drag currently is. */
@@ -945,7 +948,7 @@ function Workspace({
                 {t('placement.addPlant')}
               </Button>
             ))}
-          <p id={hintId} className="text-muted-foreground text-xs" aria-live="polite">
+          <p id={hintId} className="text-muted-foreground min-h-4 text-xs" aria-live="polite">
             {hint(t, {
               placing,
               kind,

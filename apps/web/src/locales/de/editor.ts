@@ -52,8 +52,6 @@ export const editor = {
     touchHint: '{{what}}: Auf die gewünschte Stelle im Beet tippen, dann „Hier pflanzen“.',
     selectedHint:
       '{{plant}} ausgewählt: ziehen oder Pfeiltasten verschieben, Entf löscht, Escape hebt die Auswahl auf.',
-    desktopHint:
-      'Zoomen mit dem Mausrad oder zwei Fingern, verschieben durch Ziehen. Pflanzung anklicken zum Bearbeiten.',
     touchIdleHint:
       'Mit zwei Fingern zoomen, mit einem verschieben. Pflanzung antippen zum Bearbeiten, lange drücken zum Verschieben.',
   },
@@ -61,7 +59,7 @@ export const editor = {
     title: 'Pflanzen hinzufügen',
     fromSowings: 'Aus der Anzucht',
     sowings: 'Anzuchten',
-    free: '{{week}} · {{count}} frei',
+    free: '{{week}}, {{count}} frei',
     kind: 'Pflanzart',
     single: 'Einzelpflanze',
     row: 'Reihe',
@@ -75,7 +73,6 @@ export const editor = {
     },
     varieties: 'Sorten',
     noMatch: 'Keine Sorte gefunden.',
-    help: 'Ins Beet ziehen oder auswählen und mit Pfeiltasten und Enter setzen.',
   },
   details: {
     label: 'Pflanzung {{plant}}',
@@ -152,11 +149,6 @@ export const editor = {
     title: 'Hinweise dieser Saison',
     titleSimple: 'Hinweise im Beet',
     list: 'Hinweise',
-    warnings_one: '{{count}} Warnung',
-    warnings_other: '{{count}} Warnungen',
-    hints_one: '{{count}} Hinweis',
-    hints_other: '{{count}} Hinweise',
-    positive: '{{count}} × gute Nachbarn',
     none: 'Keine Warnungen',
   },
   severity: {
@@ -213,8 +205,7 @@ export const editor = {
     suggestTitle: 'Geprüfte Pflanzvorschläge für dieses Beet, zu deiner Frage oder allgemein',
     suggest: 'Pflanzvorschläge',
     ask: 'Fragen',
-    disclaimer:
-      'Antworten stammen von einer KI und können falsch sein. Enter sendet, Umschalt+Enter macht eine neue Zeile.',
+    disclaimer: 'Antworten stammen von einer KI und können falsch sein.',
     defaultQuestion: 'Was kann ich in dieses Beet noch pflanzen?',
     interrupted: 'Die Antwort wurde unterbrochen. Bitte versuche es noch einmal.',
   },

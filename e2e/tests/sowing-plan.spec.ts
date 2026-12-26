@@ -16,7 +16,7 @@ async function showMay2027(page: Page) {
   await slider.focus();
   await page.keyboard.press('Home');
   for (let i = 0; i < 19; i++) await page.keyboard.press('ArrowRight');
-  await expect(page.getByTestId('week-label')).toHaveText('17. – 23. Mai 2027 · KW 20');
+  await expect(page.getByTestId('week-label')).toHaveText('KW 20 (17. – 23. Mai 2027)');
 }
 
 test('plans the raising from the beds and creates the batches', async ({ page }) => {
@@ -30,13 +30,13 @@ test('plans the raising from the beds and creates the batches', async ({ page })
 
   // Tomatoes go out in KW 20 and are raised from KW 11, the start of their window.
   const tomato = planRow(page, 'Tomate');
-  await expect(tomato).toContainText('Aussaat KW 11 · 15. – 21. März 2027');
+  await expect(tomato).toContainText('Aussaat KW 11 (15. – 21. März 2027)');
   await expect(tomato).toContainText('Auspflanzen ab KW 20 in „Beet Mai“');
   await expect(tomato.getByRole('cell').nth(2)).toHaveText('4');
   await expect(dialog.getByLabel('Mit Reserve: Tomate, KW 11')).toHaveValue('6');
   // 12 lettuces plus 30 %: 15.6, rounded up.
   const lettuce = planRow(page, 'Kopfsalat');
-  await expect(lettuce).toContainText('Aussaat KW 16 · 19. – 25. April 2027');
+  await expect(lettuce).toContainText('Aussaat KW 16 (19. – 25. April 2027)');
   await expect(lettuce.getByRole('cell').nth(2)).toHaveText('12');
   await expect(dialog.getByLabel('Mit Reserve: Kopfsalat, KW 16')).toHaveValue('16');
 
@@ -57,12 +57,12 @@ test('plans the raising from the beds and creates the batches', async ({ page })
     .click();
   await expect(page.getByRole('heading', { level: 1, name: 'Anzucht' })).toBeVisible();
   const tomatoCard = page.getByRole('article', { name: 'Tomate' });
-  await expect(tomatoCard).toContainText('KW 11 · 15. – 21. März 2027');
+  await expect(tomatoCard).toContainText('KW 11 (15. – 21. März 2027)');
   await expect(tomatoCard).toContainText('Geplant');
-  await expect(tomatoCard).toContainText('Auspflanzen geplant: KW 20 · 17. – 23. Mai 2027');
-  await expect(tomatoCard.getByTestId('stock')).toHaveText('6 geplant · verplant 4');
+  await expect(tomatoCard).toContainText('Auspflanzen geplant: KW 20 (17. – 23. Mai 2027)');
+  await expect(tomatoCard.getByTestId('stock')).toHaveText('6 geplant, 4 verplant');
   const lettuceCard = page.getByRole('article', { name: 'Kopfsalat' });
-  await expect(lettuceCard.getByTestId('stock')).toHaveText('18 geplant · verplant 12');
+  await expect(lettuceCard.getByTestId('stock')).toHaveText('18 geplant, 12 verplant');
   // Planned seeds cover what is planned: no warning about too many.
   await expect(page.getByText(/Mehr in Beeten verplant/)).toHaveCount(0);
 

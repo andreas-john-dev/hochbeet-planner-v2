@@ -48,13 +48,13 @@ test.describe('week slider', () => {
 
   test('shows the right plant at the same place in April and May', async ({ page }) => {
     const label = page.getByTestId('week-label');
-    await expect(label).toHaveText('5. – 11. Oktober 2026 · KW 41');
+    await expect(label).toHaveText('KW 41 (5. – 11. Oktober 2026)');
     await expect(inBed(page, 'Kopfsalat')).toHaveCount(0);
     await expect(inBed(page, 'Tomate')).toHaveCount(0);
 
     // April: lettuce, with the tomato that follows as a ghost.
     await slideTo(page, 13);
-    await expect(label).toHaveText('6. – 12. April 2026 · KW 15');
+    await expect(label).toHaveText('KW 15 (6. – 12. April 2026)');
     await expect(inBed(page, 'Kopfsalat')).toBeVisible();
     await expect(inBed(page, 'Tomate')).toHaveCount(0);
     await expect(page.getByTestId(`ghost-${TOMATO_ID}`)).toHaveAttribute('data-ghost', 'after');
@@ -64,13 +64,13 @@ test.describe('week slider', () => {
     await page.getByRole('button', { name: 'Nächste Woche' }).click();
     await page.getByRole('button', { name: 'Nächste Woche' }).click();
     await page.getByRole('button', { name: 'Nächste Woche' }).click();
-    await expect(label).toHaveText('4. – 10. Mai 2026 · KW 19');
+    await expect(label).toHaveText('KW 19 (4. – 10. Mai 2026)');
     await expect(inBed(page, 'Tomate')).toBeVisible();
     await expect(inBed(page, 'Kopfsalat')).toHaveCount(0);
     await expect(page.getByTestId(`ghost-${LETTUCE_ID}`)).toHaveAttribute('data-ghost', 'before');
 
     await page.getByRole('button', { name: 'Heute' }).click();
-    await expect(label).toHaveText('5. – 11. Oktober 2026 · KW 41');
+    await expect(label).toHaveText('KW 41 (5. – 11. Oktober 2026)');
   });
 
   test('perennials stay visible in every later week', async ({ page }) => {
@@ -86,7 +86,7 @@ test.describe('week slider', () => {
     }
     // Into the next year.
     await page.getByRole('button', { name: 'Nächste Woche' }).click();
-    await expect(label).toHaveText('4. – 10. Januar 2027 · KW 1');
+    await expect(label).toHaveText('KW 1 (4. – 10. Januar 2027)');
     await expect(rosemary).toBeVisible();
   });
 

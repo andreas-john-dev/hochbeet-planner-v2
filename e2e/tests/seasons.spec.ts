@@ -53,13 +53,13 @@ test('a soil renewal between two brassicas removes the crop rotation warning', a
   await expect(dialog).toBeHidden();
 
   await expect(findings.getByText(ROTATION)).toHaveCount(0);
-  await expect(page.getByTestId('findings-summary')).toHaveText('Keine Warnungen');
+  await expect(page.getByTestId('findings-none')).toHaveText('Keine Warnungen');
   await expect(marks).toHaveText('Erde erneuert am 6. Juli 2026');
 
   // Still there after a reload.
   await page.reload();
   await expect(page.getByTestId('renewal-mark')).toHaveText('Erde erneuert am 6. Juli 2026');
-  await expect(page.getByTestId('findings-summary')).toHaveText('Keine Warnungen');
+  await expect(page.getByTestId('findings-none')).toHaveText('Keine Warnungen');
 });
 
 test('keeps the default as an own date and rejects duplicates', async ({ page }) => {

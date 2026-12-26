@@ -27,7 +27,7 @@ test('creates a batch and moves it on to the next stage', async ({ page }) => {
   const tomato = page.getByRole('article', { name: 'Tomato' });
   await expect(tomato.getByTestId('stock')).toHaveText('24 sown');
   await tomato.getByRole('button', { name: 'Next: Germinated' }).click();
-  await expect(tomato.getByTestId('stock')).toHaveText('alive 24 · allocated 0 · free 24');
+  await expect(tomato.getByTestId('stock')).toHaveText('24 alive, 0 allocated, 24 free');
   await expect(tomato).toContainText('(24 of 24 germinated)');
   await expect(tomato.getByRole('button', { name: 'Next: Pricked out' })).toBeVisible();
   await expect(tomato.getByRole('button', { name: 'Decrease stock' })).toBeVisible();
@@ -47,7 +47,7 @@ test('filters the catalogue and opens a plant with its sowing calendar', async (
 
   await list.getByRole('link', { name: /^Lettuce/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Lettuce' })).toBeVisible();
-  await expect(page.getByText('Vegetables · Daisy family')).toBeVisible();
+  await expect(page.getByText('Daisy family', { exact: true })).toBeVisible();
   await expect(page.getByText('8 weeks', { exact: true })).toBeVisible();
 
   const calendar = page.getByRole('region', { name: 'Sowing calendar' });
@@ -57,7 +57,7 @@ test('filters the catalogue and opens a plant with its sowing calendar', async (
   await expect(calendar.locator('[data-row]')).toHaveCount(4);
   // The weeks in words come from garden-rules, in English as well.
   await expect(calendar.locator('[data-row="presow"]')).toContainText(
-    /Weeks? \d+(–\d+)? · (early|mid|late) [A-Z][a-z]+/,
+    /Weeks? \d+(–\d+)? \((early|mid|late) [A-Z][a-z]+/,
   );
   await expect(calendar.locator('[data-row="inBed"]')).toContainText('In the bed / harvest');
   await expect(calendar.getByText('3–4 weeks until planting out')).toBeVisible();
@@ -94,7 +94,7 @@ test('shows the admin area in English', async ({ page }) => {
   await signInAs(page, 'admin');
   await open(page, '/admin', 'Administration');
   await expect(page.getByRole('heading', { name: 'Queue' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'No open requests' })).toBeVisible();
+  await expect(page.getByText('No open requests.')).toBeVisible();
   const globals = page.getByRole('list', { name: 'Global plants' });
   await expect(globals.getByRole('listitem')).toHaveCount(56);
   await expect(globals.getByRole('link', { name: /^Lettuce/ })).toContainText('Medium feeder');

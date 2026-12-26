@@ -22,7 +22,7 @@ export function ProfilePage() {
 
   return (
     <>
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader title={t('title')} />
       <div className="flex flex-col gap-4">
         <Card>
           <CardHeader>
@@ -30,7 +30,7 @@ export function ProfilePage() {
             <CardDescription>
               {t('account.signedInAs')}{' '}
               <span className="text-foreground font-medium">{user?.email}</span>
-              {isAdmin(user) && ` · ${t('account.admin')}`}
+              {isAdmin(user) && ` (${t('account.admin')})`}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -40,7 +40,6 @@ export function ProfilePage() {
         <Card>
           <CardHeader>
             <CardTitle>{t('appearance.title')}</CardTitle>
-            <CardDescription>{t('appearance.description')}</CardDescription>
           </CardHeader>
           <CardContent>
             <div role="group" aria-label={t('layout:theme.name')} className="flex flex-wrap gap-2">
@@ -62,7 +61,6 @@ export function ProfilePage() {
         <Card>
           <CardHeader>
             <CardTitle>{t('language.title')}</CardTitle>
-            <CardDescription>{t('language.description')}</CardDescription>
           </CardHeader>
           <CardContent>
             <LanguageButtons />

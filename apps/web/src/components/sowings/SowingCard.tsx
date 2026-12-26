@@ -82,12 +82,7 @@ export function SowingCard({
           </h3>
           <p className="text-muted-foreground text-sm">{weekText(sowing.sowDate, language)}</p>
         </div>
-        <span
-          className={cn(
-            'rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap',
-            done ? 'bg-muted text-muted-foreground' : 'bg-secondary text-secondary-foreground',
-          )}
-        >
+        <span className="text-muted-foreground text-sm whitespace-nowrap">
           {t(`stage.${sowing.stage}`)}
         </span>
       </div>

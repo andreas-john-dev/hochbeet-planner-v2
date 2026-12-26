@@ -6,7 +6,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { activePlantings } from '@/lib/active-plantings';
 import { seasonFindings } from '@/lib/editor/warnings';
 import { useBedWithPlantings, usePlants } from '@/lib/garden';
 import { useLanguage } from '@/lib/i18n';
@@ -14,7 +13,7 @@ import { BedFormDialog } from './BedFormDialog';
 import { BedPreview } from './BedPreview';
 import { DeleteBedDialog } from './DeleteBedDialog';
 
-/** One bed in the overview: mini preview of the current week, size, edit and delete. */
+/** One bed in the overview: mini preview of the current week, size, warnings, edit and delete. */
 export function BedCard({ bed, today }: { bed: Bed; today: Date }) {
   const { t } = useTranslation('beds');
   const details = useBedWithPlantings(bed.id);
@@ -22,7 +21,6 @@ export function BedCard({ bed, today }: { bed: Bed; today: Date }) {
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const plantings = details.data?.plantings ?? [];
-  const active = activePlantings(plantings, plants.data ?? [], today).length;
   const { language } = useLanguage();
   const warnings = seasonFindings(bed, plantings, plants.data ?? [], weekStart(today), {
     language,
@@ -49,25 +47,15 @@ export function BedCard({ bed, today }: { bed: Bed; today: Date }) {
             </Link>
           </h2>
           <p className="text-muted-foreground text-sm">
-            {t('card.size', { width: bed.widthCm, depth: bed.depthCm })} ·{' '}
-            {t(bed.mainRowDirection === 'H' ? 'card.rowsH' : 'card.rowsV')}
+            {t('card.size', { width: bed.widthCm, depth: bed.depthCm })}
           </p>
-          <p className="text-muted-foreground text-xs">
-            {plantings.length === 0
-              ? t('card.noPlantings')
-              : t('card.activePlantings', { count: active })}
-          </p>
-          {plantings.length > 0 && (
+          {warnings > 0 && (
             <p
               data-testid="season-warnings"
-              className={
-                warnings > 0
-                  ? 'flex items-center gap-1 text-xs font-medium text-red-700 dark:text-red-400'
-                  : 'text-muted-foreground text-xs'
-              }
+              className="flex items-center gap-1 text-xs font-medium text-red-700 dark:text-red-400"
             >
-              {warnings > 0 && <TriangleAlert aria-hidden className="size-3.5" />}
-              {warnings === 0 ? t('card.noWarnings') : t('card.warnings', { count: warnings })}
+              <TriangleAlert aria-hidden className="size-3.5" />
+              {t('card.warnings', { count: warnings })}
             </p>
           )}
         </div>

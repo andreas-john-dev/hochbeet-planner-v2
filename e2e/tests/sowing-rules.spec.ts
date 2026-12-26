@@ -57,7 +57,7 @@ test('warns in the editor and on the sowing page when more is planned than alive
 
   await open(page, '/anzucht', 'Anzucht');
   const card = page.getByRole('article', { name: 'Kopfsalat' });
-  await expect(card.getByTestId('stock')).toHaveText('lebend 4 · verplant 6 · frei −2');
+  await expect(card.getByTestId('stock')).toHaveText('4 lebend, 6 verplant, −2 frei');
   await expect(card.getByRole('list', { name: 'Hinweise zur Anzucht' })).toContainText(
     'Mehr in Beeten verplant als vorhanden: 6 verplant, aber nur 4 vorhanden.',
   );

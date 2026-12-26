@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 
 test('lists the tasks of the week on the raising page and checks them off', async ({ page }) => {
   await open(page, '/anzucht', 'Anzucht');
-  await expect(card(page)).toContainText('KW 41 · 5. – 11. Oktober 2026');
+  await expect(card(page)).toContainText('KW 41 (5. – 11. Oktober 2026)');
   // Overdue first, then the batches by week and name, then the bed.
   await expect(tasks(page)).toHaveText([
     /^Kohlrabi aussäen\s*Überfällig\s*8 Samen, geplant für KW 40$/,
@@ -25,7 +25,7 @@ test('lists the tasks of the week on the raising page and checks them off', asyn
 
   // Next week only what newly comes up: the lettuce goes out.
   await card(page).getByRole('button', { name: 'Nächste Woche' }).click();
-  await expect(card(page)).toContainText('KW 42 · 12. – 18. Oktober 2026');
+  await expect(card(page)).toContainText('KW 42 (12. – 18. Oktober 2026)');
   await expect(tasks(page)).toHaveText([/^Auspflanzen in „Beet Herbst“\s*3 × Kopfsalat$/]);
   await card(page).getByRole('button', { name: 'Diese Woche' }).click();
 
@@ -70,5 +70,5 @@ test('shows the beds first in the bed overview and opens the editor on the week'
   await card(page).getByRole('link', { name: 'Auspflanzen in „Beet Herbst“' }).click();
   await expect(page).toHaveURL(new RegExp(`/beete/${TASK_BED_ID}\\?woche=2026-10-12$`));
   await expect(page.getByRole('heading', { level: 1, name: 'Beet Herbst' })).toBeVisible();
-  await expect(page.getByTestId('week-label')).toHaveText('12. – 18. Oktober 2026 · KW 42');
+  await expect(page.getByTestId('week-label')).toHaveText('KW 42 (12. – 18. Oktober 2026)');
 });

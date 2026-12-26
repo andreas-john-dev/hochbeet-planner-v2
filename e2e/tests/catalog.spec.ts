@@ -66,10 +66,10 @@ test('shows the sowing calendar of a raised and a direct sown plant', async ({ p
   const calendar = page.getByRole('region', { name: 'Aussaatkalender' });
   const rows = calendar.getByRole('list', { name: 'Aussaatkalender 2026' }).getByRole('listitem');
   await expect(rows).toHaveText([
-    /^Vorkultur:\s*KW 11–16 · Anfang März bis Mitte April$/,
+    /^Vorkultur:\s*KW 11–16 \(Anfang März bis Mitte April\)$/,
     // Out after 7–13 weeks, but frost sensitive: not before the week after 15 May.
-    /^Auspflanzen:\s*KW 21–29 · Mitte Mai bis Mitte Juli$/,
-    /^Im Beet \/ Ernte:\s*KW 21–50 · Mitte Mai bis Mitte Dezember$/,
+    /^Auspflanzen:\s*KW 21–29 \(Mitte Mai bis Mitte Juli\)$/,
+    /^Im Beet \/ Ernte:\s*KW 21–50 \(Mitte Mai bis Mitte Dezember\)$/,
   ]);
   const plantOut = calendar.locator('[data-row="plantOut"] [data-from]');
   await expect(plantOut).toHaveAttribute('data-from', '21');
@@ -79,8 +79,8 @@ test('shows the sowing calendar of a raised and a direct sown plant', async ({ p
 
   await open(page, `/katalog/${CARROT}`, 'Möhre');
   await expect(rows).toHaveText([
-    /^Direktsaat:\s*KW 10–29 · Anfang März bis Mitte Juli$/,
-    /^Im Beet \/ Ernte:\s*KW 10–42 · Anfang März bis Mitte Oktober$/,
+    /^Direktsaat:\s*KW 10–29 \(Anfang März bis Mitte Juli\)$/,
+    /^Im Beet \/ Ernte:\s*KW 10–42 \(Anfang März bis Mitte Oktober\)$/,
   ]);
   await expect(calendar).not.toContainText('Frostempfindlich');
 });
@@ -119,7 +119,7 @@ test('an adjusted spacing changes the warnings in the editor and can be reset', 
     ],
   });
   await open(page, `/beete/${BED_ID}`, 'Hochbeet Süd');
-  await expect(page.getByTestId('findings-summary')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hinweise dieser Saison' })).toBeVisible();
   await expect(page.getByText(TOO_CLOSE)).toHaveCount(0);
 
   // Adjust Kopfsalat in the catalogue.
@@ -148,7 +148,7 @@ test('an adjusted spacing changes the warnings in the editor and can be reset', 
   await expect(page.getByRole('button', { name: 'Zurücksetzen' })).toBeHidden();
   await expect(page.getByText(/angepasst \(Standard/)).toHaveCount(0);
   await open(page, `/beete/${BED_ID}`, 'Hochbeet Süd');
-  await expect(page.getByTestId('findings-summary')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hinweise dieser Saison' })).toBeVisible();
   await expect(page.getByText(TOO_CLOSE)).toHaveCount(0);
 });
 

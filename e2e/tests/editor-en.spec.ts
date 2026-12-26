@@ -33,14 +33,13 @@ test('creates a bed, plants a row, changes its length and undoes it', async ({
   await dialog.getByRole('button', { name: 'Create bed' }).click();
   await expect(dialog).toBeHidden();
   const card = page.getByRole('article', { name: 'South bed' });
-  await expect(card).toContainText('200 × 100 cm · Rows parallel to the depth');
-  await expect(card).toContainText('No plantings yet');
+  await expect(card).toContainText('200 × 100 cm');
 
   // Open the editor
   await card.getByRole('link', { name: 'South bed' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'South bed' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'All beds' })).toBeVisible();
-  await expect(page.getByTestId('findings-summary')).toHaveText('No warnings');
+  await expect(page.getByTestId('findings-none')).toHaveText('No warnings');
 
   // Plant a carrot row
   if (isMobile) {

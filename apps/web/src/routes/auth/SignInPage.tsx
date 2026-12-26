@@ -54,7 +54,7 @@ export function SignInPage() {
 
   return (
     <>
-      <AuthHeading title={t('signIn.title')} description={t('signIn.description')} />
+      <AuthHeading title={t('signIn.title')} />
       <form onSubmit={(e) => void onSubmit(e)} noValidate className="flex flex-col gap-4">
         {hinweis && <FormMessage tone="success">{t(notices[hinweis])}</FormMessage>}
         {error && <FormMessage tone="error">{error}</FormMessage>}

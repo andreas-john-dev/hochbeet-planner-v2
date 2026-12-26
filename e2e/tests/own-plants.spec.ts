@@ -158,8 +158,12 @@ test('keeps sowing details of an own plant and changes them', async ({ page }) =
   await expect(page.getByRole('heading', { level: 1, name: 'Ochsenherz' })).toBeVisible();
   const values = page.getByRole('region', { name: 'Werte' });
   await expect(values).toContainText('FrostempfindlichJa');
-  await expect(values).toContainText('Vorkultur KW 10–14 (Anfang März bis Anfang April)');
-  await expect(values).toContainText('6–8 Wochen bis zum Auspflanzen');
+  // The sowing details are shown once, in the sowing calendar.
+  const calendar = page.getByRole('region', { name: 'Aussaatkalender' });
+  await expect(calendar.locator('[data-row="presow"]')).toContainText(
+    'KW 10–14 (Anfang März bis Anfang April)',
+  );
+  await expect(calendar).toContainText('6–8 Wochen bis zum Auspflanzen');
 
   // Editing starts with the stored details, open.
   await page.getByRole('link', { name: 'Bearbeiten' }).click();
@@ -172,8 +176,11 @@ test('keeps sowing details of an own plant and changes them', async ({ page }) =
   await page.getByRole('button', { name: 'Speichern' }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Ochsenherz' })).toBeVisible();
-  await expect(values).toContainText('Vorkultur oder Direktsaat');
-  await expect(values).toContainText('Direktsaat KW 18–22 (Ende April bis Ende Mai)');
+  // Raised indoors or sown directly: the calendar shows both windows.
+  await expect(calendar.locator('[data-row="presow"]')).toContainText('KW 10–14');
+  await expect(calendar.locator('[data-row="direct"]')).toContainText(
+    'KW 18–22 (Ende April bis Ende Mai)',
+  );
   await page.reload();
-  await expect(values).toContainText('Direktsaat KW 18–22');
+  await expect(calendar.locator('[data-row="direct"]')).toContainText('KW 18–22');
 });
