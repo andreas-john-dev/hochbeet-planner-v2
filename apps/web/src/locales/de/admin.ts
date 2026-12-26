@@ -1,17 +1,15 @@
 /** Admin area: publication queue, review of requests and global plants. */
 export const admin = {
   title: 'Administration',
-  description: 'Publikationsanfragen prüfen und globale Sorten pflegen.',
   queue: {
     title: 'Warteschlange',
     count_one: '{{count}} Anfrage',
     count_other: '{{count}} Anfragen',
     loadError: 'Die Warteschlange konnte nicht geladen werden.',
     loading: 'Warteschlange wird geladen …',
-    empty: 'Keine offenen Anfragen',
-    emptyText: 'Schlägt jemand eine eigene Sorte für alle vor, erscheint sie hier.',
+    empty: 'Keine offenen Anfragen.',
     requests: 'Anfragen',
-    requestedOn: '{{family}} · angefragt am {{date}}',
+    requestedOn: '{{family}}, angefragt am {{date}}',
   },
   globals: {
     title: 'Globale Sorten',
@@ -30,7 +28,7 @@ export const admin = {
     loading: 'Anfrage wird geladen …',
     none: 'Keine offene Anfrage',
     noneText: 'Diese Anfrage gibt es nicht oder sie wurde schon bearbeitet.',
-    requestedOn: ' · angefragt am {{date}}',
+    requestedOn: ', angefragt am {{date}}',
     approveTitle: 'Prüfen und freigeben',
     approveText:
       'Korrigiere die Werte bei Bedarf. Die Sorte behält ihre ID, bestehende Pflanzungen bleiben erhalten.',

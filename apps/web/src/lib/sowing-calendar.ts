@@ -28,7 +28,7 @@ export interface CalendarRow {
   kind: CalendarRowKind;
   /** What to draw; a span over the turn of the year comes as two segments. */
   segments: WeekSegment[];
-  /** The same weeks in words, e.g. "KW 10–14 · Anfang März bis Anfang April". */
+  /** The same weeks in words, e.g. "KW 10–14 (Anfang März bis Anfang April)". */
   text: string;
 }
 

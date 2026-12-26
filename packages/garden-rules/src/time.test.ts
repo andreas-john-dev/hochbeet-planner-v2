@@ -231,25 +231,25 @@ describe('weeks', () => {
 
 describe('formatWeek', () => {
   it('formats a week within one month', () => {
-    expect(formatWeek('2026-10-07').label).toBe('5. – 11. Oktober 2026 · KW 41');
+    expect(formatWeek('2026-10-07').label).toBe('KW 41 (5. – 11. Oktober 2026)');
   });
 
   it('formats a week spanning two months', () => {
     expect(formatWeek('2026-04-01')).toEqual({
       range: '30. März – 5. April 2026',
       week: 'KW 14',
-      label: '30. März – 5. April 2026 · KW 14',
+      label: 'KW 14 (30. März – 5. April 2026)',
     });
   });
 
   it('formats week 1 starting in the previous year', () => {
-    expect(formatWeek('2026-01-01').label).toBe('29. Dezember 2025 – 4. Januar 2026 · KW 1');
+    expect(formatWeek('2026-01-01').label).toBe('KW 1 (29. Dezember 2025 – 4. Januar 2026)');
   });
 
   it('formats week 53 of a long ISO year', () => {
-    expect(formatWeek('2026-12-31').label).toBe('28. Dezember 2026 – 3. Januar 2027 · KW 53');
+    expect(formatWeek('2026-12-31').label).toBe('KW 53 (28. Dezember 2026 – 3. Januar 2027)');
     expect(formatWeek('2027-01-03').week).toBe('KW 53');
-    expect(formatWeek('2027-01-04').label).toBe('4. – 10. Januar 2027 · KW 1');
+    expect(formatWeek('2027-01-04').label).toBe('KW 1 (4. – 10. Januar 2027)');
   });
 
   it('accepts Date objects', () => {
@@ -260,18 +260,18 @@ describe('formatWeek', () => {
     expect(formatWeek('2026-09-16', 'en')).toEqual({
       range: '14 – 20 September 2026',
       week: 'Week 38',
-      label: '14 – 20 September 2026 · Week 38',
+      label: 'Week 38 (14 – 20 September 2026)',
     });
-    expect(formatWeek('2026-04-01', 'en').label).toBe('30 March – 5 April 2026 · Week 14');
+    expect(formatWeek('2026-04-01', 'en').label).toBe('Week 14 (30 March – 5 April 2026)');
     expect(formatWeek(new Date(2026, 9, 7), 'en').week).toBe('Week 41');
   });
 
   it('formats weeks across the turn of the year in English', () => {
-    expect(formatWeek('2026-01-01', 'en').label).toBe('29 December 2025 – 4 January 2026 · Week 1');
+    expect(formatWeek('2026-01-01', 'en').label).toBe('Week 1 (29 December 2025 – 4 January 2026)');
     expect(formatWeek('2026-12-31', 'en').label).toBe(
-      '28 December 2026 – 3 January 2027 · Week 53',
+      'Week 53 (28 December 2026 – 3 January 2027)',
     );
-    expect(formatWeek('2027-01-04', 'en').label).toBe('4 – 10 January 2027 · Week 1');
+    expect(formatWeek('2027-01-04', 'en').label).toBe('Week 1 (4 – 10 January 2027)');
   });
 
   it('stays German without a locale', () => {

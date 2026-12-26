@@ -13,7 +13,6 @@ export const auth: typeof de = {
     'At least 8 characters with upper and lower case letters, a digit and a special character.',
   signIn: {
     title: 'Sign in',
-    description: 'Welcome back to Hochbeet-Planer.',
     forgotPassword: 'Forgot password?',
     submit: 'Sign in',
     submitting: 'Signing in …',
@@ -25,7 +24,6 @@ export const auth: typeof de = {
   },
   signUp: {
     title: 'Sign up',
-    description: 'Create an account to plan your beds.',
     submit: 'Sign up',
     submitting: 'Signing up …',
     haveAccount: 'Already have an account?',

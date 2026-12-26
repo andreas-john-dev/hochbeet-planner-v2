@@ -101,13 +101,13 @@ describe('stock', () => {
     ]);
     const stock = stockOf(linked, seedPlants);
     expect(stock).toEqual({ alive: 18, planned: 9, free: 9 });
-    expect(stockText(linked.sowing, stock, 'de')).toBe('lebend 18 · verplant 9 · frei 9');
+    expect(stockText(linked.sowing, stock, 'de')).toBe('18 lebend, 9 verplant, 9 frei');
   });
 
   it('shows more planned than alive as a negative free amount', () => {
     const tight = item(batch('a', '2026-03-09', { aliveCount: 4 }), [row('r1', 100)]);
     expect(stockText(tight.sowing, stockOf(tight, seedPlants), 'de')).toBe(
-      'lebend 4 · verplant 5 · frei −1',
+      '4 lebend, 5 verplant, −1 frei',
     );
   });
 
@@ -115,7 +115,7 @@ describe('stock', () => {
     const unknown = item(batch('a', '2026-03-09', { plantId: 'gone' }), [row('r1', 100)]);
     const stock = stockOf(unknown, seedPlants);
     expect(stock).toEqual({ alive: 18, planned: undefined, free: undefined });
-    expect(stockText(unknown.sowing, stock, 'de')).toBe('lebend 18 · verplant – · frei –');
+    expect(stockText(unknown.sowing, stock, 'de')).toBe('18 lebend, – verplant, – frei');
   });
 
   it('names seeds before germination and the germination rate after it', () => {
@@ -123,7 +123,7 @@ describe('stock', () => {
     expect(stockText(sown, stockOf(item(sown), seedPlants), 'de')).toBe('24 gesät');
     const planned = { ...sown, stage: 'PLANNED' as const };
     expect(stockText(planned, stockOf(item(planned, [row('r1', 50)]), seedPlants), 'de')).toBe(
-      '24 geplant · verplant 3',
+      '24 geplant, 3 verplant',
     );
     expect(germinationText({ ...sown, stage: 'GERMINATED', aliveCount: 18 }, 'de')).toBe(
       '18 von 24 gekeimt',
@@ -134,12 +134,12 @@ describe('stock', () => {
   it('names stock and germination in English', () => {
     const linked = item(batch('a', '2026-03-09', { aliveCount: 4 }), [row('r1', 100)]);
     expect(stockText(linked.sowing, stockOf(linked, seedPlants), 'en')).toBe(
-      'alive 4 · allocated 5 · free −1',
+      '4 alive, 5 allocated, −1 free',
     );
     const planned = batch('a', '2026-03-09', { stage: 'PLANNED', aliveCount: 0 });
     expect(stockText(planned, stockOf(item(planned), seedPlants), 'en')).toBe('24 planned');
     expect(stockText(planned, stockOf(item(planned, [row('r1', 50)]), seedPlants), 'en')).toBe(
-      '24 planned · allocated 3',
+      '24 planned, 3 allocated',
     );
     expect(germinationText({ ...planned, stage: 'GERMINATED', aliveCount: 18 }, 'en')).toBe(
       '18 of 24 germinated',
@@ -178,8 +178,8 @@ describe('new batch', () => {
   });
 
   it('names the week with its days', () => {
-    expect(weekText('2026-03-09', 'de')).toBe('KW 11 · 9. – 15. März 2026');
-    expect(weekText('2026-03-09', 'en')).toBe('Week 11 · 9 – 15 March 2026');
+    expect(weekText('2026-03-09', 'de')).toBe('KW 11 (9. – 15. März 2026)');
+    expect(weekText('2026-03-09', 'en')).toBe('Week 11 (9 – 15 March 2026)');
   });
 });
 

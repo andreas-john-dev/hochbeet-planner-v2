@@ -167,7 +167,7 @@ test('warns about spacing and bad neighbours, not about crop rotation', async ({
   );
   await open(page, `/beete/${BED_ID}`, 'Hochbeet Süd');
   await expect(page.getByTestId(`planting-${TOMATO_ID}`)).toBeVisible();
-  await expect(page.getByTestId('findings-summary')).toHaveText('Keine Warnungen');
+  await expect(page.getByTestId('findings-none')).toHaveText('Keine Warnungen');
 
   // A second tomato too close, then a potato within 30 cm of it.
   await addPlant(page, isMobile, 'Tomate', { x: 90, y: 50 });
@@ -191,7 +191,7 @@ test('a planting placed in the simple view starts this week without an end', asy
   await signInAs(page, 'user');
   await seedGarden(page, simpleGarden([]));
   await open(page, `/beete/${BED_ID}`, 'Hochbeet Süd');
-  await expect(page.getByTestId('findings-summary')).toHaveText('Keine Warnungen');
+  await expect(page.getByTestId('findings-none')).toHaveText('Keine Warnungen');
 
   await addPlant(page, isMobile, 'Kopfsalat', { x: 100, y: 50 });
   const lettuce = canvas(page).locator(`[data-plant-id="${PLANTS.lettuce}"]`);

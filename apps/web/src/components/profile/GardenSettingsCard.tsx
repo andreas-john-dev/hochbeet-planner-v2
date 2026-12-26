@@ -125,20 +125,22 @@ function LastFrostForm({
           </Button>
         </div>
       </fieldset>
-      <div>
-        <Button
-          type="button"
-          variant="outline"
-          className="h-11 md:h-9"
-          disabled={saving || saved === DEFAULT_LAST_FROST}
-          onClick={() => {
-            onSave(DEFAULT_LAST_FROST);
-          }}
-        >
-          <RotateCcw aria-hidden />
-          {t('garden.reset', { date: monthDayText(DEFAULT_LAST_FROST, language) })}
-        </Button>
-      </div>
+      {saved !== DEFAULT_LAST_FROST && (
+        <div>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 md:h-9"
+            disabled={saving}
+            onClick={() => {
+              onSave(DEFAULT_LAST_FROST);
+            }}
+          >
+            <RotateCcw aria-hidden />
+            {t('garden.reset', { date: monthDayText(DEFAULT_LAST_FROST, language) })}
+          </Button>
+        </div>
+      )}
     </form>
   );
 }

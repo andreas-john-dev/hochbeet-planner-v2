@@ -2,7 +2,6 @@ import type { sowings as de } from '../de/sowings';
 
 export const sowings: typeof de = {
   title: 'Seedlings',
-  description: 'What you raise indoors, from sowing to the bed, with your stock of seedlings.',
   plan: 'Seedling plan',
   create: 'New batch',
   createFirst: 'Create your first batch',
@@ -31,8 +30,8 @@ export const sowings: typeof de = {
   stock: {
     planned: '{{count}} planned',
     sown: '{{count}} sown',
-    seedsAllocated: '{{seeds}} · allocated {{planned}}',
-    seedlings: 'alive {{alive}} · allocated {{planned}} · free {{free}}',
+    seedsAllocated: '{{seeds}}, {{planned}} allocated',
+    seedlings: '{{alive}} alive, {{planned}} allocated, {{free}} free',
     germinated: '{{alive}} of {{sown}} germinated',
   },
   origin: 'From the batch of {{range}}, {{planted}} of {{stock}}',
@@ -105,7 +104,7 @@ export const sowings: typeof de = {
     submit_other: 'Create {{count}} batches',
     rowName: '{{plant}}, {{week}}',
     chooseRow: 'Create {{name}}',
-    sowing: 'Sowing {{week}} · {{range}}',
+    sowing: 'Sowing {{week}} ({{range}})',
     transplant: 'Plant out from {{week}} in {{beds}}',
     tooLate: 'Too late to raise indoors – buy seedlings?',
     countLabel: 'With reserve: {{name}}',

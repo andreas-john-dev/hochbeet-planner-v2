@@ -29,11 +29,11 @@ export function AuthLayout() {
   );
 }
 
-export function AuthHeading({ title, description }: { title: string; description: string }) {
+export function AuthHeading({ title, description }: { title: string; description?: string }) {
   return (
     <div className="mb-6 flex flex-col gap-1">
       <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-      <p className="text-muted-foreground text-sm">{description}</p>
+      {description && <p className="text-muted-foreground text-sm">{description}</p>}
     </div>
   );
 }

@@ -1,7 +1,6 @@
 /** Bed overview, bed dialog with row direction and soil renewals, delete dialog. */
 export const beds = {
   title: 'Meine Beete',
-  description: 'Plane deine Hochbeete Woche für Woche.',
   sowingPlan: 'Anzuchtplan',
   create: 'Beet anlegen',
   createFirst: 'Erstes Beet anlegen',
@@ -13,12 +12,6 @@ export const beds = {
   },
   card: {
     size: '{{width}} × {{depth}} cm',
-    rowsH: 'Reihen parallel zur Breite',
-    rowsV: 'Reihen parallel zur Tiefe',
-    noPlantings: 'Noch keine Pflanzungen',
-    activePlantings_one: '{{count}} Pflanzung in dieser Woche',
-    activePlantings_other: '{{count}} Pflanzungen in dieser Woche',
-    noWarnings: 'Keine Warnungen in dieser Saison',
     warnings_one: '{{count}} Warnung in dieser Saison',
     warnings_other: '{{count}} Warnungen in dieser Saison',
     edit: 'Beet „{{name}}“ bearbeiten',

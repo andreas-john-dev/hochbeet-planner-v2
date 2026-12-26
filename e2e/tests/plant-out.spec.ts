@@ -56,7 +56,7 @@ test.describe('planting out from a sowing batch on the desktop', () => {
       sowings: [lettuceBatch],
     });
     await open(page, `/beete/${BED_A}`, 'Hochbeet Süd');
-    await expect(offered(page)).toContainText('KW 38 · 18 frei');
+    await expect(offered(page)).toContainText('KW 38, 18 frei');
 
     await dragTo(page, offered(page), await screenPoint(page, { x: 41, y: 52 }));
     const dialog = page.getByRole('dialog', { name: 'Kopfsalat auspflanzen' });

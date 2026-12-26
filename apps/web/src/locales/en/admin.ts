@@ -2,17 +2,15 @@ import type { admin as de } from '../de/admin';
 
 export const admin: typeof de = {
   title: 'Administration',
-  description: 'Review publication requests and maintain global plants.',
   queue: {
     title: 'Queue',
     count_one: '{{count}} request',
     count_other: '{{count}} requests',
     loadError: 'The queue could not be loaded.',
     loading: 'Loading the queue …',
-    empty: 'No open requests',
-    emptyText: 'When someone suggests their own plant to everyone, it appears here.',
+    empty: 'No open requests.',
     requests: 'Requests',
-    requestedOn: '{{family}} · requested on {{date}}',
+    requestedOn: '{{family}}, requested on {{date}}',
   },
   globals: {
     title: 'Global plants',
@@ -31,7 +29,7 @@ export const admin: typeof de = {
     loading: 'Loading the request …',
     none: 'No open request',
     noneText: 'This request does not exist or has already been handled.',
-    requestedOn: ' · requested on {{date}}',
+    requestedOn: ', requested on {{date}}',
     approveTitle: 'Review and approve',
     approveText:
       'Correct the values if needed. The plant keeps its ID; existing plantings are kept.',

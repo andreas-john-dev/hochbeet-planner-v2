@@ -26,12 +26,13 @@ test.describe('bed overview', () => {
     await dialog.getByRole('button', { name: 'Beet anlegen' }).click();
     await expect(dialog).toBeHidden();
     const card = page.getByRole('article', { name: 'Hochbeet Süd' });
-    await expect(card).toContainText('200 × 100 cm · Reihen parallel zur Tiefe');
+    await expect(card).toContainText('200 × 100 cm');
 
     // Rename
     await card.getByRole('button', { name: 'Beet „Hochbeet Süd“ bearbeiten' }).click();
     const edit = page.getByRole('dialog', { name: 'Beet bearbeiten' });
     await expect(edit.getByLabel('Name')).toHaveValue('Hochbeet Süd');
+    await expect(edit.getByRole('radio', { name: /Parallel zur Tiefe/ })).toBeChecked();
     await edit.getByLabel('Name').fill('Kräuterbeet');
     await edit.getByRole('button', { name: 'Speichern' }).click();
     await expect(page.getByRole('article', { name: 'Kräuterbeet' })).toBeVisible();
@@ -111,9 +112,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     await open(page, '/beete', 'Meine Beete');
     await expect(page.getByRole('article')).toHaveCount(3);
-    await expect(page.getByRole('article', { name: 'Hochbeet Süd' })).toContainText(
-      '2 Pflanzungen in dieser Woche',
-    );
+    // Two plantings are in the bed this week.
+    await expect(
+      page
+        .getByRole('article', { name: 'Hochbeet Süd' })
+        .getByTestId('bed-preview')
+        .locator('g > *'),
+    ).toHaveCount(2);
     await expect(page).toHaveScreenshot(`beds-${colorScheme}.png`, { fullPage: true });
   });
 }

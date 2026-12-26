@@ -2,7 +2,6 @@ import type { profile as de } from '../de/profile';
 
 export const profile: typeof de = {
   title: 'Profile',
-  description: 'Account and settings.',
   account: {
     title: 'Account',
     signedInAs: 'Signed in as',
@@ -10,19 +9,13 @@ export const profile: typeof de = {
   },
   appearance: {
     title: 'Appearance',
-    description: 'Choose light, dark or your device setting.',
   },
   language: {
     title: 'Language',
-    description: 'Applies to the app in this browser.',
-  },
-  view: {
-    description: 'Applies to all beds, on all devices. Beds and plantings stay the same.',
   },
   garden: {
     title: 'Garden',
-    description:
-      'Your last frost date applies every year. Frost-sensitive plants only go outside after it, for example in the sowing calendar.',
+    description: 'Frost-sensitive plants only go outside after the last frost.',
     lastFrost: 'Last frost',
     day: 'Day',
     dayOption: '{{day}}',

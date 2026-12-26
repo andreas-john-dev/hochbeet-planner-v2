@@ -11,7 +11,7 @@ test('changes the last frost in the profile, keeps it and resets it', async ({ p
   await expect(card.getByLabel('Tag')).toHaveValue('15');
   await expect(card.getByLabel('Monat')).toHaveValue('5');
   const reset = page.getByRole('button', { name: 'Auf 15. Mai zurücksetzen' });
-  await expect(reset).toBeDisabled();
+  await expect(reset).toBeHidden();
 
   await card.getByLabel('Tag').selectOption('20');
   await card.getByLabel('Monat').selectOption({ label: 'April' });
@@ -32,7 +32,7 @@ test('changes the last frost in the profile, keeps it and resets it', async ({ p
   await reset.click();
   await expect(card.getByLabel('Tag')).toHaveValue('15');
   await expect(card.getByLabel('Monat')).toHaveValue('5');
-  await expect(reset).toBeDisabled();
+  await expect(reset).toBeHidden();
   await page.reload();
   await expect(card.getByLabel('Monat')).toHaveValue('5');
 });

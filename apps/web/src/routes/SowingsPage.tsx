@@ -55,7 +55,7 @@ export function SowingsPage() {
 
   return (
     <>
-      <PageHeader title={t('title')} description={t('description')}>
+      <PageHeader title={t('title')}>
         <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"

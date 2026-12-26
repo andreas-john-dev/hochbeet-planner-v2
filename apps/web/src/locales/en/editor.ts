@@ -53,8 +53,6 @@ export const editor: typeof de = {
     touchHint: '{{what}}: tap the spot in the bed, then “Plant here”.',
     selectedHint:
       '{{plant}} selected: drag or move with the arrow keys, Delete removes it, Escape clears the selection.',
-    desktopHint:
-      'Zoom with the mouse wheel or two fingers, move by dragging. Click a planting to edit it.',
     touchIdleHint:
       'Zoom with two fingers, move with one. Tap a planting to edit it, long press to move it.',
   },
@@ -62,7 +60,7 @@ export const editor: typeof de = {
     title: 'Add plants',
     fromSowings: 'From your seedlings',
     sowings: 'Seedlings',
-    free: '{{week}} · {{count}} free',
+    free: '{{week}}, {{count}} free',
     kind: 'Planting type',
     single: 'Single plant',
     row: 'Row',
@@ -76,7 +74,6 @@ export const editor: typeof de = {
     },
     varieties: 'Varieties',
     noMatch: 'No variety found.',
-    help: 'Drag into the bed, or select and place with the arrow keys and Enter.',
   },
   details: {
     label: 'Planting {{plant}}',
@@ -152,11 +149,6 @@ export const editor: typeof de = {
     title: 'Hints this season',
     titleSimple: 'Hints in the bed',
     list: 'Hints',
-    warnings_one: '{{count}} warning',
-    warnings_other: '{{count}} warnings',
-    hints_one: '{{count}} hint',
-    hints_other: '{{count}} hints',
-    positive: '{{count}} × good neighbours',
     none: 'No warnings',
   },
   severity: {
@@ -211,8 +203,7 @@ export const editor: typeof de = {
     suggestTitle: 'Checked planting suggestions for this bed, for your question or in general',
     suggest: 'Planting suggestions',
     ask: 'Ask',
-    disclaimer:
-      'Answers come from an AI and can be wrong. Enter sends, Shift+Enter starts a new line.',
+    disclaimer: 'Answers come from an AI and can be wrong.',
     defaultQuestion: 'What else can I plant in this bed?',
     interrupted: 'The answer was interrupted. Please try again.',
   },

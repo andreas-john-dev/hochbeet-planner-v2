@@ -163,7 +163,7 @@ export interface WeekLabel {
   range: string;
   /** ISO week number, e.g. "KW 14" or "Week 14". */
   week: string;
-  /** Both together: "30. März – 5. April 2026 · KW 14". */
+  /** Both together: "KW 14 (30. März – 5. April 2026)". */
   label: string;
 }
 
@@ -185,5 +185,5 @@ export function formatWeek(
   const options = { locale: texts.dateLocale };
   const range = `${format(start, startPattern, options)} – ${format(end, patterns.end, options)}`;
   const week = texts.weekLabel(getISOWeek(day));
-  return { range, week, label: `${range} · ${week}` };
+  return { range, week, label: `${week} (${range})` };
 }

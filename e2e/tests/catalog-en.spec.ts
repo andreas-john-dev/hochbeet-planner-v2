@@ -20,7 +20,7 @@ test('shows English plant names and finds them by English and German name', asyn
 
   await list.getByRole('link', { name: /^Lettuce/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Lettuce' })).toBeVisible();
-  await expect(page.getByText('Vegetables · Daisy family')).toBeVisible();
+  await expect(page.getByText('Daisy family', { exact: true })).toBeVisible();
 });
 
 test('lets admins give a global plant English names', async ({ page }) => {

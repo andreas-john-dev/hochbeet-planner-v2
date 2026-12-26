@@ -1,10 +1,9 @@
 import { PlantIcon } from '@hochbeet/plant-icons/react';
 import { Link } from '@tanstack/react-router';
 import { format, parseISO } from 'date-fns';
-import { Inbox, Plus, Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EmptyState } from '@/components/EmptyState';
 import { FormMessage } from '@/components/FormField';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -23,7 +22,7 @@ export function AdminPage() {
   const { t } = useTranslation('admin');
   return (
     <>
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader title={t('title')} />
       <div className="flex flex-col gap-10">
         <Queue />
         <GlobalPlants />
@@ -57,9 +56,7 @@ function Queue() {
           itemClassName="h-14 rounded-xl"
         />
       ) : requests.length === 0 ? (
-        <EmptyState icon={Inbox} title={t('queue.empty')}>
-          {t('queue.emptyText')}
-        </EmptyState>
+        <p className="text-muted-foreground text-sm">{t('queue.empty')}</p>
       ) : (
         <ul className="grid gap-2 sm:grid-cols-2" aria-label={t('queue.requests')}>
           {requests.map(({ plant, requestedAt }) => (
@@ -144,7 +141,7 @@ function GlobalPlants() {
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate font-medium">{plantName(plant, language)}</span>
                   <span className="text-muted-foreground truncate text-xs">
-                    {familyName(plant, language)} · {t(`catalog:feeder.${plant.feeder}`)}
+                    {familyName(plant, language)}, {t(`catalog:feeder.${plant.feeder}`)}
                   </span>
                 </span>
               </Link>

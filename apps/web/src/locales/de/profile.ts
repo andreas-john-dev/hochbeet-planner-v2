@@ -4,7 +4,6 @@
  */
 export const profile = {
   title: 'Profil',
-  description: 'Konto und Einstellungen.',
   account: {
     title: 'Konto',
     signedInAs: 'Angemeldet als',
@@ -12,19 +11,13 @@ export const profile = {
   },
   appearance: {
     title: 'Darstellung',
-    description: 'Wähle Hell, Dunkel oder die Einstellung deines Geräts.',
   },
   language: {
     title: 'Sprache',
-    description: 'Gilt für die App in diesem Browser.',
-  },
-  view: {
-    description: 'Gilt für alle Beete, auf allen Geräten. Beete und Pflanzungen bleiben gleich.',
   },
   garden: {
     title: 'Garten',
-    description:
-      'Dein letzter Frosttermin gilt jedes Jahr. Frostempfindliche Sorten kommen erst danach ins Freie, zum Beispiel im Aussaatkalender.',
+    description: 'Frostempfindliche Sorten kommen erst nach dem letzten Frost ins Freie.',
     lastFrost: 'Letzter Frost',
     day: 'Tag',
     dayOption: '{{day}}.',
